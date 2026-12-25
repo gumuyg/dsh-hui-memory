@@ -1,0 +1,71 @@
+{
+  "name": "dsh-hui-memory",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "洄 · 独立记忆插件：单元 + 连接权重的长期记忆库（多空间 / Provider / 3D 星图工作台 / Soul 注入）",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json",
+    "./docs/*.md": "./docs/*.md"
+  },
+  "bin": {
+    "hui": "./bin/hui.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "start": "node ./bin/hui.mjs",
+    "test": "node --test test/seeds.test.js",
+    "test:persona": "node test/acceptance/run-all.mjs",
+    "migrate": "node ./bin/hui.mjs migrate",
+    "stat": "node ./bin/hui.mjs stat",
+    "seed": "node ./lib/seed-demo.js",
+    "replay": "node ./bin/hui.mjs replay",
+    "recall": "node ./bin/hui.mjs recall"
+  },
+  "peerDependencies": {
+    "dsh-mnemon": ">=0.5.36"
+  },
+  "peerDependenciesMeta": {
+    "dsh-mnemon": {
+      "optional": true
+    }
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "engines": {
+    "node": ">=22.13"
+  },
+  "keywords": [
+    "dsh",
+    "plugin",
+    "memory",
+    "spaced-repetition",
+    "sqlite",
+    "ollama"
+  ],
+  "license": "MIT",
+  "files": [
+    "lib/index.js",
+    "lib/client.js",
+    "lib/*.js",
+    "lib/ui/*.js",
+    "bin/hui.mjs",
+    "tools/*.mjs",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "INSTALL.md",
+    "docs/*.md"
+  ]
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>洄 · 星图</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="hud">
+    <div class="brand">洄 · 星图 <span id="space" class="dim"></span></div>
+    <div class="stats">
+      <span class="chip" id="stat-nodes">节点 0</span>
+      <span class="chip" id="stat-links">连接 0</span>
+      <span class="chip warn" id="stat-skipped" hidden>隔离 0</span>
+      <span class="chip" id="stat-space">space</span>
+      <a class="chip back" id="btn-back" href="#" title="关闭此页（系统浏览器里打开的独立页）">× 关闭</a>
+    </div>
+    <div class="legend">
+      <span class="lg" title="情绪编码"><i class="sw" style="background:#f26d6d"></i>深刻</span>
+      <span class="lg"><i class="sw" style="background:#f2b84b"></i>重要</span>
+      <span class="lg"><i class="sw" style="background:#7f93d6"></i>普通</span>
+      <span class="lg"><i class="sw" style="background:#8b93a6"></i>中性</span>
+      <span class="lg"><i class="sw" style="background:#5f6b82"></i>淡忘</span>
+    </div>
+  </div>
+
+  <div id="panel" class="panel" hidden>
+    <div class="panel-close" id="panel-close">×</div>
+    <div class="panel-claim" id="panel-claim"></div>
+    <div class="panel-meta" id="panel-meta"></div>
+  </div>
+
+  <div id="hint" class="hint">左键拖动平移 · 滚轮缩放 · 点击节点看详情</div>
+
+  <div id="errbox" hidden></div>
+
+  <div id="stage"></div>
+
+  <script src="/vendor/three.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# 洄 · 独立记忆插件 —— bundle 补丁层（cordis patch）。
+#
+# DSH 在 profile 的 dsh.profile.bundles 里列出本包时，会自动加载这份文件，
+# 把插件插进 profile 的层栈。写法与 dsh-mnemon / meow-memory 一致：
+# 顶层只有一个 `- insert:` 块，块内是条目列表。
+#
+# 覆盖配置不要写在这里：在 profile 的 cordis.patch.yml 里加一行顶层
+# `- id: hui-memory` + `config:` 即可（重复写 insert 会造成 id 冲突，
+# 表现为「设置页存不住」）。
+#
+# 下面只放一个演示值；没写的键全部走 lib/config.js 的 DEFAULTS：
+#   dbPath          默认 <workspace>/.hui/hui.db（相对路径，跟着项目走）
+#   soulBudgetBytes 3072
+#   embedding       bge-m3 / 1024 维（Ollama，localhost:11434）
+#   decay           lambdaBase 0.00016（半衰期 ≈ 180 天）
+#   recall          topK 24 / hops 1 / hitTopK 6
+#   inject          minCos 0.52 / candidates 6 / soulThemeCards 17
+- insert:
+    - id: hui-memory
+      name: 'dsh-hui-memory'
+      config:
+        dryRun: true

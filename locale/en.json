@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-hui-memory",
+    "description": "Long-term memory of units and link weights: decay, replay, 3D star map, spaces, providers, soul injection."
+  }
+}

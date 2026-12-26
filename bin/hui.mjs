@@ -22,15 +22,27 @@ import { fileURLToPath } from 'node:url';
 import { resolveConfig } from '../lib/config.js';
 
 const args = process.argv.slice(2);
-const cmd = args[0] && !args[0].startsWith('--') ? args[0] : 'help';
-const flags = new Set(args.filter((a) => a.startsWith('--')));
-
-/** 取 --name value */
-function opt(name, fallback) {
-  const i = args.indexOf(`--${name}`);
-  const v = i >= 0 ? args[i + 1] : undefined;
-  return v && !String(v).startsWith('--') ? v : fallback;
+const flags = new Set();
+const options = new Map();
+const positional = [];
+let literal = false;
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i];
+  if (arg === '--' && !literal) { literal = true; continue; }
+  if (!literal && /^--(db|soul)(=|$)/.test(arg)) {
+    const eq = arg.indexOf('=');
+    const key = arg.slice(2, eq < 0 ? undefined : eq);
+    const value = eq < 0 ? args[++i] : arg.slice(eq + 1);
+    if (!value || value.startsWith('--')) {
+      console.error('[hui] --' + key + ' 需要路径值');
+      process.exit(1);
+    }
+    options.set(key, value);
+  } else if (!literal && arg.startsWith('--')) flags.add(arg);
+  else positional.push(arg);
 }
+const cmd = flags.has('--help') ? 'help' : positional[0] || 'help';
+function opt(name, fallback) { return options.get(name) ?? fallback; }
 
 const BAR = '─'.repeat(56);
 
@@ -190,10 +202,7 @@ async function cmdReindex() {
     }
 
     const metaDim = Number(service.store.metaGet('embedding_dim') || 0);
-    if (metaDim && metaDim !== probe.dim) {
-      console.log(`  ⚠ 维度变化 ${metaDim} → ${probe.dim}，先清空旧向量`);
-      service.store.db.prepare('DELETE FROM embedding_vectors').run();
-    }
+    if (metaDim && metaDim !== probe.dim) console.log(`  ⚠ 维度变化 ${metaDim} → ${probe.dim}，新向量全部就绪后才替换`);
 
     const res = await service.fillVectors({ force: true });
     line('已重算', res.embedded ?? 0);
@@ -208,15 +217,15 @@ async function cmdReindex() {
 async function cmdDream() {
   const apply = flags.has('--apply');
   await withService(async (service) => {
-    const res = service.dream({ apply });
+    const res = await service.dream({ apply });
     console.log(`\n${BAR}\n洄 · 反思（${apply ? '落库' : '只看不改'}）\n${BAR}`);
-    line('合并同义', (res.merges || []).length);
-    for (const m of (res.merges || []).slice(0, 10)) {
+    line('合并同义', (res.clusters || []).length);
+    for (const m of (res.clusters || []).slice(0, 10)) {
       console.log(`    · 并入 ${m.keep}  ←  ${m.drop.join(', ')}`);
-      console.log(`      ${m.claim}`);
+      console.log(`      ${m.keepClaim}`);
     }
-    line('沉底清掉', (res.forgotten || []).length);
-    for (const f of (res.forgotten || []).slice(0, 10)) {
+    line('沉底清掉', (res.prune || []).length);
+    for (const f of (res.prune || []).slice(0, 10)) {
       console.log(`    · ${f.id}  ${f.claim}`);
     }
     line('主张过长', (res.longClaims || []).length);
@@ -253,8 +262,13 @@ async function cmdSpaces() {
 // ─── seed ───────────────────────────────────────────────────
 function cmdSeed() {
   const script = fileURLToPath(new URL('../lib/seed-demo.js', import.meta.url));
-  const child = spawn(process.execPath, [script, ...args.slice(1).filter((a) => a !== 'seed')], { stdio: 'inherit' });
-  child.on('exit', (code) => process.exit(code ?? 0));
+  const seedArgs = [...flags].filter(f => f !== '--help');
+  for (const [k,v] of options) seedArgs.push('--'+k,v);
+  return new Promise((resolve,reject)=>{
+    const child = spawn(process.execPath, [script, ...seedArgs], { stdio: 'inherit' });
+    child.once('error', reject);
+    child.once('exit', (code) => { process.exitCode = code ?? 1; resolve(); });
+  });
 }
 
 // ─── help ───────────────────────────────────────────────────
@@ -270,7 +284,7 @@ function showHelp() {
   hui reindex [--dry-run]      按当前模型重算全部向量
   hui dream [--apply]          反思：合并同义 / 清沉底 / 标长主张（默认只看）
   hui spaces                   记忆空间与模型接入
-  hui seed [--reset]           灌演示数据
+  hui seed [--reset --db <独立演示库>] 灌演示数据
 
 全局参数：
   --db <path>                  数据库（默认 $HUI_DB_PATH 或 .hui/hui.db）
@@ -281,7 +295,7 @@ function showHelp() {
 const table = {
   stat: cmdStat,
   migrate: cmdMigrate,
-  recall: () => cmdRecall(args.slice(1).filter((a) => !a.startsWith('--')).join(' ')),
+  recall: () => cmdRecall(positional.slice(1).join(' ')),
   replay: cmdReplay,
   soul: cmdSoul,
   reindex: cmdReindex,
@@ -301,7 +315,7 @@ const run =
     process.exit(1);
   });
 
-run().catch((err) => {
+Promise.resolve().then(run).catch((err) => {
   console.error(`[hui] ERROR: ${err && err.stack ? err.stack : err}`);
   process.exit(1);
 });

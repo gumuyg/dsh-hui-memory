@@ -4,6 +4,9 @@ import { mkSvc, rec } from './_lib.mjs';
 /* V-B2-1 hui_map(topics)：每个 topic 都有非空 units 数组（原来 r.ids 是 undefined） */
 {
   const svc = mkSvc();
+  for(const id of ['topic-i1','topic-i2','topic-i3']) { svc.store.insertUnit({id,claim:'记忆检索 '+id,body:'记忆检索合成条目 '+id,body_sha:'synthetic-'+id,status:'fixed',strength:.85}); svc.store.setVector(id,[1,0]); }
+  svc.store.linkUpsert('topic-i1','topic-i2',0.8,'cooccur');
+  svc.store.linkUpsert('topic-i2','topic-i3',0.8,'cooccur');
   const m = svc.map({ view: 'topics', limit: 20 });
   const topics = Array.isArray(m.topics) ? m.topics : [];
   const allHaveUnits = topics.length > 0 && topics.every((t) => Array.isArray(t.units) && t.units.length > 0);
@@ -15,6 +18,8 @@ import { mkSvc, rec } from './_lib.mjs';
 /* V-B2-2 hui_map(conflicts)：每条同时含 a 与 b（原来只给 a 侧） */
 {
   const svc = mkSvc();
+  for(const id of ['conflict-i1','conflict-i2']) svc.store.insertUnit({id,claim:'冲突测试 '+id,body:'冲突测试合成条目 '+id,body_sha:'synthetic-'+id,status:'conflict',strength:.7});
+  svc.store.markConflict('conflict-i1','conflict-i2',.9);
   const m = svc.map({ view: 'conflicts', limit: 50 });
   const cs = Array.isArray(m.conflicts) ? m.conflicts : [];
   const both = cs.length > 0 && cs.every((c) => !!c.a && !!c.b && !!c.a_claim && !!c.b_claim && !!c.pair);
@@ -43,6 +48,7 @@ import { mkSvc, rec } from './_lib.mjs';
 /* V-B2-4 hui_intake(read)：能读出正文段落（原来 (d.chunks||[]).map 直接抛错） */
 {
   const svc = mkSvc();
+  await svc.docAdd({title:'合成资料',text:'这是离线验收用的完整原文。',embed:false});
   const list = svc.docs.list() || [];
   const id = list.length ? list[0].id : null;
   let text = '';

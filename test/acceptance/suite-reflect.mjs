@@ -52,9 +52,10 @@ const VEC_C = vecNorm([[0, 1], [2, 0.3]]);
 
 function addUnit(svc, o) {
   const id = o.id || 'u_rf_' + (++uSeq);
-  svc.store.insertUnit({
+  const target = svc.base.scoped(o.spaceId || svc.spaceId);
+  target.insertUnit({
     id: id,
-    space_id: o.spaceId || 'default',
+    space_id: o.spaceId || svc.spaceId,
     claim: o.claim,
     body: o.body,
     body_sha: 'sha_rf_' + id,
@@ -64,7 +65,7 @@ function addUnit(svc, o) {
     status: o.status || 'live',
     last_seen_at: o.lastSeenAt === undefined ? null : o.lastSeenAt
   });
-  if (o.vec) svc.store.setVector(id, o.vec);
+  if (o.vec) target.setVector(id, o.vec);
   return id;
 }
 

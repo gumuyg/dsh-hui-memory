@@ -3,8 +3,16 @@
  * 这份测试不打网络（注入与工具走本机 sqlite + ollama 时会降级）。
  */
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import plugin from '../lib/index.js';
 
+const home = mkdtempSync(join(tmpdir(), 'hui-host-'));
+process.env.USERPROFILE = home;
+process.chdir(home);
+writeFileSync('soul.md', '测试工作区的常驻记忆。');
+const cleanup = [];
 const routes = [];
 const sections = [];
 const tools = new Map();
@@ -14,7 +22,11 @@ const ctx = {
   logger: { info() {}, warn() {}, error() {}, debug() {} },
   effect(fn) {
     const dispose = fn();
-    return typeof dispose === 'function' ? dispose : () => {};
+    if (typeof dispose === 'function') cleanup.push(dispose);
+    return dispose;
+  },
+  inject(names, register) {
+    return register(this);
   },
   get(name) {
     if (name === 'webServer') {
@@ -59,7 +71,9 @@ const ctx = {
   }
 };
 
-plugin.apply(ctx, { cwd: process.cwd() });
+globalThis.fetch = async () => { throw new Error('offline smoke test'); };
+plugin.apply(ctx, { cwd: home, dbPath: join(home, 'hui.db'), soulPath: join(home, 'soul.md') });
+assert.equal(process.listeners('uncaughtException').some(fn => fn.name === 'onException'), false);
 
 /* 1) 路由 */
 assert.ok(routes.length >= 20, `期望 ≥20 条路由，实际 ${routes.length}`);
@@ -84,6 +98,9 @@ assert.ok(!tools.has('hui_soul_write'), '不能有写 Soul 的工具');
 console.log('tools:', [...tools.keys()].join(' '));
 
 /* 4) 工具执行（只读的那些） */
+const missing = await tools.get('hui_open').execute({ refs: ['missing-test-ref'] }, {});
+assert.equal(missing.items[0].ok, false);
+assert.deepEqual(missing, JSON.parse(JSON.stringify(missing)), '工具输出必须能无损转换为 JSON');
 const stat = await tools.get('hui_stat').execute({}, {});
 assert.ok(stat.units >= 0 && stat.links >= 0, 'hui_stat 结构不对');
 console.log('hui_stat →', JSON.stringify({ units: stat.units, links: stat.links, pending: stat.pending, soul: stat.soul }));
@@ -119,4 +136,7 @@ console.log('injected:', `${Buffer.byteLength(text)}B`, text.split('\n')[0]);
 const sub = await preStep({ agent: { session: { id: 's2', header: { origin: 'subagent', cwd: process.cwd() } } }, signal: undefined }, async () => decision);
 assert.equal(sub.messages.length, 1, 'subagent 不应被注入');
 
+for (const dispose of cleanup.reverse()) dispose();
+process.chdir(tmpdir());
+rmSync(home, { recursive: true, force: true });
 console.log('\n✓ 宿主接线冒烟通过');

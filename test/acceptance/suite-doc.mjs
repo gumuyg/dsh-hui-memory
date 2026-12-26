@@ -16,8 +16,10 @@ import { Embedder } from '../../lib/embedder.js';
 import * as engine from '../../lib/engine.js';
 
 const BATCH = 'DOC';
-const SRC_DB = 'D:/DSH-work/role/.hui/hui.db';
-const TPL = ROOT + '/tmp/doc-suite-template.db';
+const SRC_DB = process.env.DSH_HUI_TEST_FIXTURE || '';
+const DOC_DIR = process.env.DSH_HUI_TEST_DOC_DIR || '';
+const RUN_DIR = fs.mkdtempSync(path.join(ROOT, 'tmp/doc-suite-'));
+const TPL = path.join(RUN_DIR, 'template.db');
 
 /* ── 假 embedder：确定性哈希向量（1024 维，与库内维度一致，避免触发 dim mismatch） ── */
 function hashVec(text, dim = 1024) {
@@ -71,7 +73,7 @@ function injectEmbedder(svc, fake) {
 function ensureTemplate() {
   if (fs.existsSync(TPL)) return TPL;
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(TPL + s); } catch {} }
-  fs.copyFileSync(SRC_DB, TPL);
+  if (SRC_DB) fs.copyFileSync(SRC_DB, TPL);
   const svc = new HuiService({ ...DEFAULTS, dbPath: TPL, soulPath: null }, 'default');
   svc.docs.list();                    // 触发 FTS 回填 + 老库补列
   try { svc.base.db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch {}
@@ -82,7 +84,7 @@ function ensureTemplate() {
 let dbSeq = 0;
 function mkSvc(overrides = {}, tag = '') {
   dbSeq += 1;
-  const p = ROOT + '/tmp/doc-suite-' + dbSeq + (tag ? '-' + tag : '') + '.db';
+  const p = RUN_DIR + '/doc-suite-' + dbSeq + (tag ? '-' + tag : '') + '.db';
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(p + s); } catch {} }
   fs.copyFileSync(TPL, p);
   for (const s of ['-wal', '-shm']) {
@@ -95,7 +97,7 @@ function mkSvc(overrides = {}, tag = '') {
 /* 干净空库（V-D14 用：从没有过任何捕获活动） */
 function mkEmptySvc(overrides = {}, tag = '') {
   dbSeq += 1;
-  const p = ROOT + '/tmp/doc-empty-' + dbSeq + (tag ? '-' + tag : '') + '.db';
+  const p = RUN_DIR + '/doc-empty-' + dbSeq + (tag ? '-' + tag : '') + '.db';
   for (const s of ['', '-wal', '-shm']) { try { fs.unlinkSync(p + s); } catch {} }
   return new HuiService({ ...DEFAULTS, dbPath: p, soulPath: null, ...overrides }, 'default');
 }
@@ -114,7 +116,7 @@ function counts(svc) {
 async function t(id, name, fn) {
   try {
     const r = await fn();
-    rec(BATCH, id, name, !!r && r.ok !== false, r && r.detail !== undefined ? r.detail : JSON.stringify(r));
+    rec(BATCH, id, name, r?.skip ? 'SKIP' : !!r && r.ok !== false, r && r.detail !== undefined ? r.detail : JSON.stringify(r));
   } catch (e) {
     rec(BATCH, id, name, false, 'EXCEPTION ' + String(e && e.message ? e.message : e));
   }
@@ -171,9 +173,12 @@ await t('V-D01', '老库补列：documents 六列 + doc_chunks 两列 + idx_docu
     const after2 = svc2.base.db.prepare('PRAGMA table_info(documents)').all().map((r) => r.name);
     svc2.close();
     // 真库现状（如实记录，不作断言）
-    const raw = new DatabaseSync(SRC_DB, { readOnly: true });
-    const realCols = raw.prepare('PRAGMA table_info(documents)').all().map((r) => r.name);
-    raw.close();
+    let realCols = null;
+    if (SRC_DB) {
+      const raw = new DatabaseSync(SRC_DB, { readOnly: true });
+      realCols = raw.prepare('PRAGMA table_info(documents)').all().map((r) => r.name);
+      raw.close();
+    }
     const ok = need.every((c) => !before.includes(c))
       && chunkNeed.every((c) => !cBefore.includes(c))
       && need.every((c) => after.includes(c))
@@ -187,7 +192,7 @@ await t('V-D01', '老库补列：documents 六列 + doc_chunks 两列 + idx_docu
       afterHas: need.filter((c) => after.includes(c)),
       chunkCols: ccols.filter((c) => chunkNeed.includes(c)),
       idx, idempotent: after2.length === after.length,
-      realLibAlreadyMigrated: need.every((c) => realCols.includes(c)),
+      realLibAlreadyMigrated: realCols ? need.every((c) => realCols.includes(c)) : 'SKIP: fixture not supplied',
     }) };
   });
 
@@ -259,7 +264,8 @@ await t('V-D04', '版本链：同标题改内容后旧篇仍在且归档，新�
 /* ═══ V-D05 口径修正（O7）═══ */
 await t('V-D05', '口径修正：回放开发文档 C13 已按 O2/O3 改为「一致（O2/O3 已落地）」并指向本轮验收',
   async () => {
-    const p = 'D:/DSH-work/长记忆存储开发/docss1/记忆系统-回放模块-开发文档.md';
+    const p = path.join(DOC_DIR, '记忆系统-回放模块-开发文档.md');
+    if (!DOC_DIR || !fs.existsSync(p)) return {skip:true, detail:'需 DSH_HUI_TEST_DOC_DIR 中的项目私有开发文档'};
     const txt = fs.readFileSync(p, 'utf8');
     const line = txt.split(/\r?\n/).find((l) => /\|\s*C13\s*\|/.test(l)) || '';
     const ok = /一致（O2\/O3 已落地）/.test(line)
@@ -298,7 +304,7 @@ await t('V-D07', '待提炼可搜：embedPolicy=on-read 读完即语义命中；
     const out = {};
     // (a) on-read
     {
-      const svc = mkSvc({ capture: { ...DEFAULTS.capture, embedPolicy: 'on-read' } }, 'd07a');
+      const svc = mkEmptySvc({ capture: { ...DEFAULTS.capture, embedPolicy: 'on-read' } }, 'd07a');
       const fake = fakeEmbedder();
       injectEmbedder(svc, fake);
       const sid = 'session-d07-' + Math.random().toString(36).slice(2, 8);
@@ -316,7 +322,7 @@ await t('V-D07', '待提炼可搜：embedPolicy=on-read 读完即语义命中；
     }
     // (b) none
     {
-      const svc = mkSvc({ capture: { ...DEFAULTS.capture, embedPolicy: 'none' } }, 'd07b');
+      const svc = mkEmptySvc({ capture: { ...DEFAULTS.capture, embedPolicy: 'none' } }, 'd07b');
       const fake = fakeEmbedder();
       injectEmbedder(svc, fake);
       const sid = 'session-d07n-' + Math.random().toString(36).slice(2, 8);
@@ -435,6 +441,7 @@ await t('V-D10', '维度显式：doc_vectors.dim 改错 → doc_embedding_dim_mi
 await t('V-D11', 'FTS 可用：中文查询命中 via=fts，老库首开后 doc_fts 行数 = doc_chunks 行数',
   async () => {
     const svc = mkSvc({}, 'd11');
+    if (!SRC_DB) await svc.docAdd({title:'合成 FTS 样本',text:'中文记忆检索应能够命中这个样本。',embed:false});
     const docs = svc.docs;
     const ftsRows = Number(svc.base.db.prepare('SELECT COUNT(*) c FROM doc_fts').get().c);
     const chunkRows = Number(svc.base.db.prepare('SELECT COUNT(*) c FROM doc_chunks').get().c);
@@ -579,7 +586,8 @@ await t('V-D16', '无死配置：自检 config_key_unused 不报；capture 键�
     const chk = (self.checks || []).find((c) => c.id === 'config_key_unused');
     // 每个 capture 键都要有行为说明：开发文档点名（§3.6 O14 定案表 / §6.1 配置表）或 config.js 旁有注释
     const cfgSrc = fs.readFileSync(path.join(ROOT, 'lib/config.js'), 'utf8').split(/\r?\n/);
-    const devSrc = fs.readFileSync('D:/DSH-work/长记忆存储开发/docss1/记忆系统-资料模块-开发文档.md', 'utf8');
+    const devPath = path.join(DOC_DIR, '记忆系统-资料模块-开发文档.md');
+    const devSrc = DOC_DIR && fs.existsSync(devPath) ? fs.readFileSync(devPath, 'utf8') : '';
     const KEYS = ['enabled', 'onTurnEnd', 'catchUpOnStart', 'maxTextChars', 'toolOutput', 'embedPolicy', 'sealTimer', 'idleOnly', 'idleMs', 'intervalMs', 'extractBatch', 'blobDedupe'];
     const undocumented = [];
     for (const k of KEYS) {
@@ -885,6 +893,7 @@ await t('V-D26', '前端批可对接：返回体含 embed_state / archived / ver
 /* ═══ 回归 R-D01–R-D10 ═══ */
 await t('V-R-D01', 'R-D01 老库打开不报错：迁移后 docList / docGet 正常',
   async () => {
+    if (!SRC_DB) return {skip:true,detail:'需 DSH_HUI_TEST_FIXTURE 原始数据库验证兼容性'};
     const svc = mkSvc({}, 'r01');
     const list = svc.docList();
     const first = (list.documents || [])[0];
@@ -896,6 +905,7 @@ await t('V-R-D01', 'R-D01 老库打开不报错：迁移后 docList / docGet 正
 
 await t('V-R-D02', 'R-D02 已有资料仍可读：docReadFull 返回正文与段数',
   async () => {
+    if (!SRC_DB) return {skip:true,detail:'需 DSH_HUI_TEST_FIXTURE 原始数据库验证兼容性'};
     const svc = mkSvc({}, 'r02');
     const list = svc.docList();
     let picked = null;
@@ -909,6 +919,7 @@ await t('V-R-D02', 'R-D02 已有资料仍可读：docReadFull 返回正文与段
 
 await t('V-R-D03', 'R-D03 已有记忆仍可注入：注入块含 hits 且有内容',
   async () => {
+    if (!SRC_DB) return {skip:true,detail:'需 DSH_HUI_TEST_FIXTURE 原始数据库验证兼容性'};
     const svc = mkSvc({}, 'r03');
     const inj = await svc.injection({ firstTurn: true, query: 'dsh-hui-memory', queries: ['dsh-hui-memory'] });
     const hits = ((inj && inj.blocks) || []).find((x) => x.kind === 'hits');
@@ -919,6 +930,7 @@ await t('V-R-D03', 'R-D03 已有记忆仍可注入：注入块含 hits 且有内
 
 await t('V-R-D04', 'R-D04 已有向量仍可用：embedding_vectors 维度与当前 embedder 一致且能召回',
   async () => {
+    if (!SRC_DB) return {skip:true,detail:'需 DSH_HUI_TEST_FIXTURE 原始数据库验证兼容性'};
     const svc = mkSvc({}, 'r04');
     const dims = svc.base.db.prepare('SELECT dim, COUNT(*) c FROM embedding_vectors GROUP BY dim').all();
     const cfgDim = Number(svc.embeddingConfig().dim);

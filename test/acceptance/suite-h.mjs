@@ -5,6 +5,9 @@ import { mkSvc, AXIS_SOUL, rec } from './_lib.mjs';
 {
   const svc = mkSvc();
   svc.saveSoul(AXIS_SOUL, { by: 'user' });
+  if (!svc.personaFactSet().length) {
+    svc.store.insertUnit({id:'fixture-review-h',claim:'我整理记忆',body:'我整理记忆以便自检。',body_sha:'fixture-review-h',status:'fixed',emotion:1,strength:0.9});
+  }
   const target = svc.personaFactSet().find((f) => /我改了/.test((f.claim || '') + (f.body || ''))) || svc.personaFactSet()[0];
   svc.base.db.prepare('UPDATE units SET needs_review = 1, needs_review_reason = ? WHERE id = ?').run('persona_fact_conflict', target.id);
   const inj = await svc.injection({ firstTurn: true, query: '记忆', queries: ['记忆'] });
@@ -24,6 +27,7 @@ import { mkSvc, AXIS_SOUL, rec } from './_lib.mjs';
 {
   const svc = mkSvc();
   svc.saveSoul(AXIS_SOUL, { by: 'user' });
+  svc.store.insertUnit({id:'fixture-mutex-h',claim:'我改了 .dsh 下的运行时、配置和插件。',body:'我改了 .dsh 下的运行时、配置和插件。',body_sha:'fixture-mutex-h',status:'live',emotion:1,strength:0.9});
   const on = await svc.replay({ dryRun: true });
   const blocked = Number(on.personaMutexBlocked || 0) >= 1;
   const mx = (on.changes || []).filter((c) => c.op === 'mutex');
@@ -34,6 +38,7 @@ import { mkSvc, AXIS_SOUL, rec } from './_lib.mjs';
   const { DEFAULTS } = await import('../../lib/config.js');
   const svc = mkSvc({ persona: { ...DEFAULTS.persona, factMutexOnSolidify: false } });
   svc.saveSoul(AXIS_SOUL, { by: 'user' });
+  svc.store.insertUnit({id:'fixture-mutex-h',claim:'我改了 .dsh 下的运行时、配置和插件。',body:'我改了 .dsh 下的运行时、配置和插件。',body_sha:'fixture-mutex-h',status:'live',emotion:1,strength:0.9});
   const off = await svc.replay({ dryRun: true });
   const mx = (off.changes || []).filter((c) => c.op === 'mutex');
   rec('H', 'V-CFL-12b', '关掉开关后照常固化（无 mutex 变更）', Number(off.personaMutexBlocked || 0) === 0 && mx.length === 0,
@@ -109,7 +114,7 @@ import { mkSvc, AXIS_SOUL, rec } from './_lib.mjs';
   const svc = mkSvc();
   svc.saveSoul(AXIS_SOUL, { by: 'user' });
   const filler = [];
-  for (let i = 0; i < 20; i += 1) filler.push('承诺条目 ' + (i + 1) + '：这一句是为了把核心区撑破一千五百三十六字节上限而专门写的填充内容，句句算数。');
+  for (let i = 0; i < 17; i += 1) filler.push('承诺条目 ' + (i + 1) + '：这一句是为了把核心区撑破一千五百三十六字节上限而专门写的填充内容，句句算数。');
   const big = AXIS_SOUL.replace('该我决定的事自己决定。', '该我决定的事自己决定。\n' + filler.join('\n'));
   const total = Buffer.byteLength(big, 'utf8');
   const out = svc.brainWrite({ content: big, why: '验收：核心区超限应给出去处' });

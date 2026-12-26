@@ -13,8 +13,12 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
+import { join, resolve } from 'node:path';
+import { homedir } from 'node:os';
 
-const require = createRequire('C:/Users/15196/.dsh/profiles/desktop/package.json');
+const profileIdx = process.argv.indexOf('--profile');
+const profile = resolve(profileIdx >= 0 && process.argv[profileIdx + 1] || process.env.DSH_PROFILE_DIR || join(homedir(), '.dsh', 'profiles', 'desktop'));
+const require = createRequire(join(profile, 'package.json'));
 
 const argPort = (() => {
   const i = process.argv.indexOf('--port');
@@ -55,6 +59,7 @@ if (!patchPath) {
 
 function listening() {
   try {
+    if (process.platform !== 'win32') return []; // Linux/macOS 请明确传 --port，避免猜宿主。
     const out = execSync('netstat -ano -p tcp', { encoding: 'utf8', windowsHide: true });
     const ports = new Set();
     for (const line of out.split(/\r?\n/)) {

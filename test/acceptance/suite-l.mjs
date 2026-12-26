@@ -1,5 +1,15 @@
 /* 验收套件 L：召回与注入闸门 B5 批（O11 固定身份通道 + O27 personaFactSet 复用） */
-import { mkSvc, rec } from './_lib.mjs';
+import { mkSvc as createService, rec } from './_lib.mjs';
+
+function mkSvc(opts) {
+  const svc = createService(opts);
+  const claims = ['我叫小溪', '我偏爱短句', '我喜欢登山'];
+  for (const [i, claim] of claims.entries()) {
+    const id = 'identity-b5-' + i;
+    svc.store.insertUnit({ id, claim, body: claim, body_sha: id, status: 'fixed', emotion: 1, strength: 0.9 });
+  }
+  return svc;
+}
 
 const ID_Q = '我是谁';
 const PLAIN_Q = '今天天气怎么样';
@@ -44,7 +54,9 @@ const PLAIN_Q = '今天天气怎么样';
 {
   const svc = mkSvc();
   const fixedIds = svc.store.allUnits().filter((u) => u.status === 'fixed').map((u) => u.id);
-  const inj = await svc.injection({ firstTurn: true, query: PLAIN_Q, queries: [PLAIN_Q] });
+  const query = '天气预报 weather-b5-fixture';
+  svc.store.insertUnit({ id: 'weather-b5', claim: '天气预报', body: query, body_sha: 'weather-b5' });
+  const inj = await svc.injection({ firstTurn: true, query, queries: [query] });
   const text = String(inj.text || '');
   const hitBlockText = String((inj.blocks || []).find((b) => b.kind === 'hits')?.text || '');
   const leaked = fixedIds.filter((id) => {
@@ -80,7 +92,6 @@ const PLAIN_Q = '今天天气怎么样';
 /* V-B5-7 recall.excludeFixed=true → 普通语义路不返回固化条目 */
 {
   const svc = mkSvc({ recall: { ...(await import('../../lib/config.js')).DEFAULTS.recall, excludeFixed: true } });
-  const r = await svc.store.allUnits ? null : null;
   const res = await (await import('../../lib/engine.js')).recall(svc.store, svc.engineCfg, '洄 名字 记忆');
   const fixedIds = svc.store.allUnits().filter((u) => u.status === 'fixed').map((u) => u.id);
   const leaked = (res.all || []).filter((h) => fixedIds.includes(h.id));

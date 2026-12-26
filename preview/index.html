@@ -25,6 +25,7 @@
     .fake-new { margin: 6px 4px 12px; padding: 9px 12px; border-radius: 10px; text-align: center; background: rgba(255,255,255,.05); color: #d6dcef; }
     #side-slot { margin-top: 4px; }
     #main-slot { position: relative; min-width: 0; overflow: hidden; }
+    @media (max-width:900px){#app{grid-template-columns:minmax(0,1fr)}.fake-side{display:none}.fake-hint{display:none}}
     .fake-hint {
       position: fixed; right: 10px; bottom: 8px; font-size: 11px; color: #5d6780; pointer-events: none;
     }
@@ -154,7 +155,7 @@
 
   <script>
     /* ── 自检：?selftest=1 ─────────────────────────────────────────
-       点一颗星 → 应聚焦（focusId 命中、其他点变暗、视角发生变化）→ 复原。 */
+       预览内置模拟自检（不是实际浏览器鼠标拖拽验收）。 */
     (function () {
       const q = new URLSearchParams(location.search);
       if (q.get('selftest') !== '1') return;
@@ -163,6 +164,7 @@
       out.id = 'selftest';
       out.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99;margin:0;padding:8px 12px;font:11px/1.5 monospace;color:#a9ffd0;background:rgba(4,8,14,.86);border-top:1px solid rgba(255,255,255,.12);white-space:pre-wrap;max-width:100vw';
       out.textContent = 'SELFTEST RUNNING';
+      document.title = 'SELFTEST RUNNING';
       document.body.appendChild(out);
 
       const fails = [];
@@ -171,28 +173,39 @@
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
       const run = async () => {
-        const wb = window.__huiWb;
-        if (!wb) { fails.push('no workbench'); return; }
-        for (let i = 0; i < 40 && !(wb.state && wb.state.graph && wb.state.graph.nodes.length); i += 1) await wait(200);
+        let wb;
+        for (let i = 0; i < 40; i += 1) {
+          wb = window.__huiWb;
+          if (wb?.state?.graph?.nodes?.length && wb?.scene?.points) break;
+          await wait(200);
+        }
+        if (!wb) throw new Error('no workbench');
         const graph = wb.state.graph;
-        if (!graph || !graph.nodes.length) { fails.push('no graph nodes'); return; }
+        if (!graph?.nodes?.length) throw new Error('no graph nodes');
         const target = graph.nodes.find((n) => n.status !== 'deep') || graph.nodes[0];
         const scene = wb.scene;
         // 拖过点的复原那段最容易踩 TDZ：手动塞一个位置，逼 setData 再跑一遍
         try {
-          if (scene && scene.nodeList && scene.nodeList.length) {
-            scene.manualPos.set(scene.nodeList[0].id, { x: 12, y: 6, z: -4 });
+          if (!scene?.nodeList?.length) throw new Error('scene not ready');
+          const previous = new Map(scene.manualPos);
+          try {
+            scene.manualPos.set(target.id, { x: 12, y: 6, z: -4 });
             scene.setData(scene.data);
+            const i = scene.nodeList.findIndex(n => n.id === target.id);
+            ok(i >= 0 && [12, 6, -4].every((v, j) => Math.abs(scene.posArray[i * 3 + j] - v) < 0.01), 'dragged position not restored');
+          } finally {
             scene.manualPos.clear();
+            for (const [id, p] of previous) scene.manualPos.set(id, p);
+            scene.setData(scene.data);
           }
         } catch (err) {
           fails.push('manualPos setData: ' + (err && err.message));
         }
         ok(!!scene, 'scene missing');
-        if (!scene) return;
+        if (!scene?.points) throw new Error('scene missing');
 
         const idx = scene.nodeList.findIndex((n) => n.id === target.id);
-        ok(idx >= 0, 'target not in scene');
+        if (idx < 0) throw new Error('target not in scene');
         const sizeBefore = scene.points.geometry.getAttribute('size').array.slice();
         const viewBefore = scene.getView();
 
@@ -223,6 +236,9 @@
         try { wb.clearFocus(); } catch (err) { fails.push('clearFocus threw: ' + err.message); }
         await wait(300);
         ok(scene.focusId === null, 'focusId not cleared');
+        const sizeBack = scene.points.geometry.getAttribute('size').array;
+        ok(sizeBack.length === sizeBefore.length && sizeBack.every((v, i) => Math.abs(v - sizeBefore[i]) < 0.01), 'sizes not restored');
+        scene.auto = false;
         /* CLICKTEST：在画面上扫几个点，找到一颗真实记忆点，点它 —— 必须选中 + 相机变化 */
         try {
           const canvas = scene.canvas;
@@ -233,25 +249,34 @@
               const cx = rect.left + rect.width * gx;
               const cy = rect.top + rect.height * gy;
               const hit = scene._pick(cx, cy);
-              if (hit && !hit.virtual) spot = { cx, cy, id: hit.id };
+              if (hit && !hit.virtual && hit.id !== target.id) spot = { cx, cy, id: hit.id };
             }
           }
-          ok(!!spot, 'no clickable node found on canvas');
+          ok(!!spot, 'no second clickable memory node found on canvas');
           if (spot) {
             const rotBefore = { x: scene.rot.x, y: scene.rot.y };
-            const ev = (type, x, y) => canvas.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, button: 0, buttons: 1, bubbles: true, pointerId: 1 }));
-            ev('pointerdown', spot.cx, spot.cy);
-            ev('pointerup', spot.cx, spot.cy);
+            const ev = (type, x, y) => canvas.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, button: 0, buttons: type === 'pointerup' ? 0 : 1, bubbles: true, pointerId: 1 }));
+            // dispatchEvent 合成的 pointer 没有浏览器活动指针，不能调用原生捕获。
+            // 仅在这两次同步合成事件中临时绕过；真实输入从不改动。
+            const capture = Object.getOwnPropertyDescriptor(canvas, 'setPointerCapture');
+            try {
+              Object.defineProperty(canvas, 'setPointerCapture', { configurable: true, value: () => {} });
+              ev('pointerdown', spot.cx, spot.cy);
+              ev('pointerup', spot.cx, spot.cy);
+            } finally {
+              if (capture) Object.defineProperty(canvas, 'setPointerCapture', capture);
+              else delete canvas.setPointerCapture;
+            }
             await wait(900);
             ok(!!wb.state.pickedId, 'click on node did not pick anything');
             ok(wb.state.pickedId === spot.id, 'click picked a different node');
+            ok(wb.state.detail?.id === spot.id, 'clicked detail not updated');
             ok(Math.abs(scene.rot.x - rotBefore.x) > 0.001 || Math.abs(scene.rot.y - rotBefore.y) > 0.001, 'camera did not move after click');
           }
         } catch (err) {
           fails.push('CLICKTEST threw: ' + (err && err.message));
         }
-        const sizeBack = scene.points.geometry.getAttribute('size').array;
-        ok(Math.abs(sizeBack[idx] - sizeBefore[idx]) < 0.01, 'sizes not restored');
+        wb.clearFocus();
 
         out.textContent = fails.length ? 'SELFTEST FAIL\n' + fails.join('\n') : 'SELFTEST OK';
         out.style.color = fails.length ? '#ff9bbd' : '#a9ffd0';
@@ -260,85 +285,11 @@
 
       window.addEventListener('load', () => { run().catch((err) => {
         out.textContent = 'SELFTEST FAIL\n' + (err && err.stack || err);
+        out.style.color = '#ff9bbd';
         document.title = 'SELFTEST FAIL';
-      }); });
+      }); }, { once: true });
     })();
   </script>
 
-  <script>
-    /* ── 自检：?selftest=1 ─────────────────────────────────────────
-       点一颗星 → 应聚焦（focusId 命中、其他点变暗、视角发生变化）→ 复原。 */
-    (function () {
-      const q = new URLSearchParams(location.search);
-      if (q.get('selftest') !== '1') return;
-
-      const out = document.createElement('pre');
-      out.id = 'selftest';
-      out.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99;margin:0;padding:8px 12px;font:11px/1.5 monospace;color:#a9ffd0;background:rgba(4,8,14,.86);border-top:1px solid rgba(255,255,255,.12);white-space:pre-wrap;max-width:100vw';
-      out.textContent = 'SELFTEST RUNNING';
-      document.body.appendChild(out);
-
-      const fails = [];
-      const ok = (cond, label) => { if (!cond) fails.push(label); };
-
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
-      const run = async () => {
-        const wb = window.__huiWb;
-        if (!wb) { fails.push('no workbench'); return; }
-        for (let i = 0; i < 40 && !(wb.state && wb.state.graph && wb.state.graph.nodes.length); i += 1) await wait(200);
-        const graph = wb.state.graph;
-        if (!graph || !graph.nodes.length) { fails.push('no graph nodes'); return; }
-        const target = graph.nodes.find((n) => n.status !== 'deep') || graph.nodes[0];
-        const scene = wb.scene;
-        ok(!!scene, 'scene missing');
-        if (!scene) return;
-
-        const idx = scene.nodeList.findIndex((n) => n.id === target.id);
-        ok(idx >= 0, 'target not in scene');
-        const sizeBefore = scene.points.geometry.getAttribute('size').array.slice();
-        const viewBefore = scene.getView();
-
-        // 1) 点星
-        try { wb.pickUnit(target.id); } catch (err) { fails.push('pickUnit threw: ' + err.message); }
-        await wait(500);
-
-        // 2) 聚焦状态
-        ok(scene.focusId === target.id, 'focusId=' + scene.focusId + ' want ' + target.id);
-        const sizeAfter = scene.points.geometry.getAttribute('size').array;
-        const others = scene.nodeList.map((n, i) => ({ n, i })).filter((o) => o.n.id !== target.id && o.n.id !== 'hub:main' && o.n.id !== scene.centerId);
-        const anyDim = others.some((o) => sizeAfter[o.i] < sizeBefore[o.i] - 0.01);
-        ok(anyDim, 'other nodes not dimmed');
-        const mainI = scene.nodeList.findIndex((n) => n.id === 'hub:main');
-        if (mainI >= 0) ok(Math.abs(sizeAfter[mainI] - sizeBefore[mainI]) < 0.01, 'main core got dimmed');
-
-        // 3) 镜头转过去了（视角会变）
-        await wait(700);
-        const viewAfter = scene.getView();
-        ok(Math.abs(viewAfter.rx - viewBefore.rx) > 0.01 || Math.abs(viewAfter.ry - viewBefore.ry) > 0.01, 'camera did not move');
-        ok(Number.isFinite(viewAfter.rx) && Number.isFinite(viewAfter.ry) && Number.isFinite(viewAfter.zoom), 'view not finite');
-
-        // 4) 右栏跟着换
-        await wait(300);
-        ok(!!(wb.state.detail && wb.state.detail.id === target.id), 'right rail not updated');
-
-        // 5) 复原
-        try { wb.clearFocus(); } catch (err) { fails.push('clearFocus threw: ' + err.message); }
-        await wait(300);
-        ok(scene.focusId === null, 'focusId not cleared');
-        const sizeBack = scene.points.geometry.getAttribute('size').array;
-        ok(Math.abs(sizeBack[idx] - sizeBefore[idx]) < 0.01, 'sizes not restored');
-
-        out.textContent = fails.length ? 'SELFTEST FAIL\n' + fails.join('\n') : 'SELFTEST OK';
-        out.style.color = fails.length ? '#ff9bbd' : '#a9ffd0';
-        document.title = fails.length ? 'SELFTEST FAIL' : 'SELFTEST OK';
-      };
-
-      window.addEventListener('load', () => { run().catch((err) => {
-        out.textContent = 'SELFTEST FAIL\n' + (err && err.stack || err);
-        document.title = 'SELFTEST FAIL';
-      }); });
-    })();
-  </script>
 </body>
 </html>

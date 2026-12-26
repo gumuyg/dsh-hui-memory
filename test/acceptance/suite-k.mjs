@@ -2,7 +2,7 @@
 import { mkSvc, rec } from './_lib.mjs';
 import { extractTerms, lexicalQuota, axisNames } from '../../lib/lexical.js';
 
-const TERM = 'dsh-hui-memory';
+const TERM = 'dsh-b4-fixture';
 
 /* 造一条正文里含硬词的条目 */
 function addUnit(svc, claim, body) {
@@ -23,7 +23,7 @@ function addUnit(svc, claim, body) {
 /* V-B4-1 会话里出现硬词 → 命中块里有词面条目，且带「词面命中：xxx」标记（R6 可解释门） */
 {
   const svc = mkSvc();
-  const id = addUnit(svc, '词面测试条目', '这个条目正文里写了 dsh-hui-memory 这个项目名，用来验证词面第二路。');
+  const id = addUnit(svc, '词面测试条目', '这个条目正文里写了 dsh-b4-fixture 这个项目名，用来验证词面第二路。');
   const inj = await svc.injection({ firstTurn: true, query: TERM, queries: [TERM] });
   const text = String(inj.text || '');
   const hasMark = /词面命中：/.test(text);
@@ -64,7 +64,7 @@ function addUnit(svc, claim, body) {
 /* V-B4-5 词面与语义同池、词面排前（R5 词面优先门），但不单独占块 */
 {
   const svc = mkSvc();
-  const id = addUnit(svc, '词面优先条目', '正文提到 dsh-hui-memory，用于检查词面条目在块内的位置。');
+  const id = addUnit(svc, '词面优先条目', '正文提到 dsh-b4-fixture，用于检查词面条目在块内的位置。');
   const inj = await svc.injection({ firstTurn: true, query: TERM, queries: [TERM] });
   const text = String(inj.text || '');
   const lexPos = text.indexOf('词面命中：');

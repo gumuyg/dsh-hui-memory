@@ -141,7 +141,7 @@ function seedSoulConflict(svc, oldLine, newLine) {
       this.body = body ? JSON.parse(body) : null;
     }
   };
-  const req = { method: 'GET', url: '/hui-memory/conflicts?limit=50', headers: {}, socket: { remoteAddress: '127.0.0.1' } };
+  const req = { method: 'GET', url: '/hui-memory/conflicts?limit=50', headers: {host:'127.0.0.1'}, socket: { remoteAddress: '127.0.0.1' } };
   if (route) route.handler(req, res);
   await new Promise((r) => setTimeout(r, 80));
   const b = res.body || {};

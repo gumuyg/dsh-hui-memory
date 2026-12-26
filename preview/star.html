@@ -25,13 +25,14 @@
   </div>
 
   <div id="panel" class="panel" hidden>
-    <div class="panel-close" id="panel-close">×</div>
+    <button class="panel-close" id="panel-close" type="button" aria-label="关闭详情">×</button>
     <div class="panel-claim" id="panel-claim"></div>
     <div class="panel-meta" id="panel-meta"></div>
   </div>
 
-  <div id="hint" class="hint">拖动旋转 · 滚轮缩放 · 右键平移 · 点击节点聚焦</div>
+  <div id="hint" class="hint">左键拖动平移 · 滚轮缩放 · 点击节点看详情</div>
 
+  <div id="errbox" role="alert" hidden></div>
   <div id="stage"></div>
 
   <script src="/vendor/three.min.js"></script>

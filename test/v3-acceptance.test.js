@@ -123,7 +123,9 @@ describe('v3 验收', () => {
       units.set('u_conflict', mk('u_conflict', 0.5, 'conflict', null));
       units.set('u_superseded', mk('u_superseded', 0.5, 'live', 'u_new'));
       units.set('u_normal', mk('u_normal', 0.5, 'live', null));
+      const settled = [];
       const fake = {
+        allVectors: () => [],
         allUnits: () => [...units.values()],
         allLinks: () => [],
         pendingObservations: () => [
@@ -132,23 +134,27 @@ describe('v3 验收', () => {
           { unit_id: 'u_superseded', kind: 'mention', n: 1 }
         ],
         neighborsOf: () => [],
-        patchUnit: (id, p) => { const u = units.get(id); if (u) Object.assign(u, p); return u; },
+        patchUnit: (id, p) => {
+          if (p.last_seen_at) settled.push(id);
+          const u = units.get(id);
+          if (u) Object.assign(u, p);
+          return u;
+        },
         deleteUnit: () => {}, tombstone: () => {}, linkUpsert: () => {},
         addReceipt: () => {}, consumeObservations: () => {}, metaSet: () => {},
         db: { prepare: () => ({ all: () => [], run: () => {}, get: () => null }) }
       };
-      const r = await replay(fake, { replay: { instantStrengthen: false, linkLambda: 0.00002 }, decay: {} }, { dryRun: true });
-      const settleTargets = r.changes
-        .filter((c) => c.op === 'strengthen' || c.op === 'strengthen-skipped')
-        .map((c) => c.target);
-      assert.strictEqual(settleTargets[0], 'u_conflict', 'conflict 应最先结算');
-      assert.strictEqual(settleTargets[1], 'u_superseded', 'superseded 其次');
-      assert.strictEqual(settleTargets[2], 'u_normal');
+      const r = await replay(fake, { replay: { instantStrengthen: false, linkLambda: 0.00002 }, decay: {} }, { dryRun: false });
+      assert.deepStrictEqual(settled, ['u_conflict', 'u_superseded', 'u_normal']);
+      assert.deepStrictEqual(r.skipped.map(c => c.target), ['u_conflict', 'u_normal']);
+      assert.deepStrictEqual(r.changes.filter(c => c.op === 'strengthen').map(c => c.target), ['u_superseded']);
+      assert.ok(r.changes.every(c => c.op !== 'strengthen-skipped'));
     });
 
     it('strength 恒 clamp 0.05~1.0（strengthen 有上界）', async () => {
       const u = { id: 'u_clamp', claim: 'x', body: 'x', body_sha: 'x', strength: 0.99, emotion: 0, anchored: 0, status: 'live', superseded_by: null, encoded_at: 1, last_seen_at: 1, valid_until: null, temporal: 'present' };
       const fake = {
+        allVectors: () => [],
         allUnits: () => [u], allLinks: () => [],
         pendingObservations: () => [{ unit_id: 'u_clamp', kind: 'recall', n: 100 }],
         neighborsOf: () => [], patchUnit: (id, p) => Object.assign(u, p), deleteUnit: () => {}, tombstone: () => {}, linkUpsert: () => {},

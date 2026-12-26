@@ -3,6 +3,10 @@
  * 用法：node test/export-check.mjs [插件目录]
  */
 import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const testCwd = mkdtempSync(join(tmpdir(), 'hui-host-smoke-'));
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
@@ -49,13 +53,18 @@ const ctx = {
 };
 
 assert.equal(typeof mod.apply, 'function', '要导出 apply');
-mod.apply(ctx, { cwd: process.cwd(), dryRun: true });
+mod.apply(ctx, { cwd: testCwd, dbPath: join(testCwd, 'hui.db'), dryRun: true });
 await new Promise((r) => setTimeout(r, 60));
 
 assert.ok(routes.length >= 20, `路由太少：${routes.length}`);
 for (const need of ['/hui-memory/status', '/hui-memory/graph', '/hui-memory/soul', '/hui-memory/replay', '/hui-memory/doc-add']) {
   assert.ok(routes.some((r) => r.path === need), `缺路由 ${need}`);
 }
+const page = routes.find(r => r.path === '/hui-memory/star-page');
+const res = { setHeader() {}, end(body) { this.html = body.toString(); } };
+page.handler({ method: 'GET' }, res);
+assert.equal(res.statusCode, 200);
+assert.ok(res.html.includes('window.__ModuleLoader__.load(') && !res.html.includes('@@CLIENT_JS@@'), '星图脚本缺失');
 const guide = sections.find((s) => s.name === 'hui-memory:guide');
 assert.ok(guide && guide.text.includes('洄'), '缺系统提示段 hui-memory:guide');
 

@@ -7,22 +7,23 @@
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveConfig } from '../lib/config.js';
 import { HuiService } from '../lib/service.js';
 import { makeRoutes } from '../lib/routes.js';
 import { createWorkspaceStore } from '../lib/workspaces.js';
-import { buildStarGraph } from '../lib/star-graph.js';
+import { getSpace } from '../lib/spaces.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const root = join(here, '..');
 
 const args = process.argv.slice(2);
 const portIdx = args.indexOf('--port');
-const port = Number(portIdx >= 0 ? args[portIdx + 1] : 51123) || 51123;
+const port = portIdx >= 0 ? Number(args[portIdx + 1]) : 51123;
+if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('--port 必须是 0 到 65535 的整数');
 const dbIdx = args.indexOf('--db');
-const cfg = resolveConfig(dbIdx >= 0 ? { dbPath: args[dbIdx + 1] } : {}, join(root, '..'));
+const cfg = resolveConfig(dbIdx >= 0 ? { dbPath: args[dbIdx + 1] } : {}, root);
 
 const services = new Map();
 function serviceFor(spaceId) {
@@ -36,6 +37,7 @@ function serviceFor(spaceId) {
 }
 const service = serviceFor('default');
 const wsStore = createWorkspaceStore({
+  home: join(cfg.dbDir, 'preview-home'),
   defaultCwd: process.env.HUI_PREVIEW_CWD || process.cwd(),
   dbPathOf: (cwd) => resolveConfig({ dbPath: '.hui/hui.db' }, cwd).dbPath
 });
@@ -44,7 +46,7 @@ const routes = makeRoutes({
   cwdInfo: () => wsStore.cwdInfo(),
   pinCwd: (dir) => wsStore.pinCwd(dir),
   service,
-  resolveSpace: (spaceId) => serviceFor(spaceId),
+  resolveSpace: (spaceId) => getSpace(service.base, spaceId) ? serviceFor(spaceId) : null,
   logger: { info: (m) => console.log(m), warn: (m) => console.warn(m) }
 });
 
@@ -58,34 +60,32 @@ const MIME = {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1');
-  const route = routes.find((r) => r.path === url.pathname);
+  // 旧 /star 别名保留，但共用真实路由的 Host、Origin、回环、方法和空间校验。
+  const routePath = url.pathname === '/star' ? '/hui-memory/star' : url.pathname;
+  const route = routes.find((r) => r.path === routePath);
   if (route) return route.handler(req, res);
 
-  // 全量星图 JSON 端点：网页端渲染所有记忆点（不设 150 上限）
-  if (url.pathname === '/star') {
-    const svc = serviceFor(url.searchParams.get('space') || 'default');
-    const out = buildStarGraph(svc.store, {
-      after: Number(url.searchParams.get('after')) || 0,
-      minW: Number(url.searchParams.get('minW')) || 0.1,
-      limit: Number(url.searchParams.get('limit')) || 0
-    });
-    res.setHeader('content-type', 'application/json; charset=utf-8');
-    res.setHeader('cache-control', 'no-store');
-    res.end(JSON.stringify(out));
-    return;
+  const allowed = new Map([
+    ['/', 'preview/index.html'],
+    ['/preview/index.html', 'preview/index.html'],
+    ['/preview/star.html', 'preview/star.html'],
+    ['/lib/client.js', 'lib/client.js'],
+    ['/vendor/three.min.js', 'vendor/three.min.js'],
+    ['/star-static/app.js', 'lib/star-static/app.js'],
+    ['/star-static/style.css', 'lib/star-static/style.css']
+  ]);
+  const rel = allowed.get(url.pathname);
+  if (!rel || !['GET', 'HEAD'].includes(req.method)) {
+    res.statusCode = 404;
+    return res.end('not found');
   }
-
-  const rel = url.pathname === '/' ? '/preview/index.html' : url.pathname;
-  const file = normalize(join(root, rel));
-  if (!file.startsWith(root)) {
-    res.statusCode = 403;
-    return res.end('forbidden');
-  }
+  const file = join(root, rel);
   try {
     const buf = await readFile(file);
     res.setHeader('content-type', MIME[extname(file)] || 'application/octet-stream');
     res.setHeader('cache-control', 'no-store');
-    res.end(buf);
+    res.setHeader('x-content-type-options', 'nosniff');
+    res.end(req.method === 'HEAD' ? undefined : buf);
   } catch {
     res.statusCode = 404;
     res.end('not found');
@@ -93,7 +93,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`[hui-preview] http://127.0.0.1:${port}/  db=${cfg.dbPath}`);
+  console.log(`[hui-preview] http://127.0.0.1:${server.address().port}/  db=${cfg.dbPath}`);
 });
 
 process.on('SIGINT', () => {

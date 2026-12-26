@@ -25,13 +25,20 @@
   },
   "scripts": {
     "start": "node ./bin/hui.mjs",
-    "test": "node --test test/seeds.test.js",
+    "test": "node --test test/seeds.test.js test/v3-acceptance.test.js test/regression.test.js test/reliability.test.js test/workspaces.test.js",
     "test:persona": "node test/acceptance/run-all.mjs",
     "migrate": "node ./bin/hui.mjs migrate",
     "stat": "node ./bin/hui.mjs stat",
     "seed": "node ./lib/seed-demo.js",
     "replay": "node ./bin/hui.mjs replay",
-    "recall": "node ./bin/hui.mjs recall"
+    "recall": "node ./bin/hui.mjs recall",
+    "build": "node tools/build-client.mjs",
+    "preview": "node preview/serve.js",
+    "test:core": "node --test test/seeds.test.js test/v3-acceptance.test.js test/regression.test.js test/reliability.test.js test/workspaces.test.js",
+    "test:host": "node test/export-check.mjs",
+    "export": "node tools/export.mjs",
+    "prepack": "npm run build",
+    "test:ui": "node test/ui-smoke.cjs"
   },
   "peerDependencies": {
     "dsh-mnemon": ">=0.5.36"
@@ -56,16 +63,23 @@
   ],
   "license": "MIT",
   "files": [
-    "lib/index.js",
-    "lib/client.js",
     "lib/*.js",
+    "lib/*.html",
     "lib/ui/*.js",
+    "lib/star-static/*",
     "bin/hui.mjs",
     "tools/*.mjs",
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
     "INSTALL.md",
-    "docs/*.md"
+    "docs/*.md",
+    "docs/shots/*.png",
+    "preview/*",
+    "vendor/three.min.js",
+    "test/**/*.js",
+    "test/**/*.mjs",
+    "test/**/*.cjs",
+    "docs/*.txt"
   ]
 }

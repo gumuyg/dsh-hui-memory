@@ -93,6 +93,8 @@ const DROP_REASONS = [
   const svc = mkSvc();
   /* 全零向量桩：语义通道全体 cos=0 → 全部落到 floor 闸以下，droppedList 必非空 */
   const dim = Number(svc.store.metaGet('embedding_dim', 1024)) || 1024;
+  svc.store.insertUnit({ id: 'r-drop', claim: '远足路线', body: '周末远足路线', body_sha: 'r-drop' });
+  svc.store.setVector('r-drop', new Array(dim).fill(1));
   const stub = { embed: async () => new Array(dim).fill(0) };
   const panel = await svc.recallDebug('回放事务权重', { embedder: stub });
   const reasonsOk = panel.dropped.every((x) => DROP_REASONS.includes(x.reason));
@@ -119,7 +121,7 @@ const DROP_REASONS = [
   const routes = makeRoutes({ service: svc2 });
   const route = routes.find((r) => r.path === '/hui-memory/recall-debug');
   const res = { statusCode: 0, body: null, setHeader() {}, end(body) { this.body = body ? JSON.parse(body) : null; } };
-  const req = { method: 'GET', url: '/hui-memory/recall-debug?q=' + encodeURIComponent('回放事务权重'), headers: {}, socket: { remoteAddress: '127.0.0.1' } };
+  const req = { method: 'GET', url: '/hui-memory/recall-debug?q=' + encodeURIComponent('回放事务权重'), headers: {host:'127.0.0.1'}, socket: { remoteAddress: '127.0.0.1' } };
   if (route) route.handler(req, res);
   for (let i = 0; i < 100 && res.statusCode === 0; i += 1) await new Promise((r2) => setTimeout(r2, 100));
   const b = res.body || {};
@@ -143,6 +145,7 @@ const DROP_REASONS = [
 /* ── V-B11-4（V24）open() 出参与 v0.2.1 逐字段一致；recallMulti 已删 ── */
 {
   const svc = mkSvc();
+  svc.store.insertUnit({ id: 'r-open', claim: '短号打开', body: '按短号打开原文', body_sha: 'r-open' });
   const units = svc.store.listUnits({ limit: 1 });
   const id = units.length ? units[0].id : null;
   const code = id ? svc.codesFor([{ id, kind: 'unit' }]).get('unit:' + id) || '' : '';

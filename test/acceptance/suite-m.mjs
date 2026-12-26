@@ -1,14 +1,22 @@
 /* 验收套件 M：召回与注入闸门 B6 批（O12/O25/O26 三池预算与池间去重） */
-import { mkSvc, rec } from './_lib.mjs';
+import { mkSvc, rec, AXIS_SOUL } from './_lib.mjs';
 import * as engine from '../../lib/engine.js';
 import { DEFAULTS } from '../../lib/config.js';
 
 const TERM = 'dsh-hui-memory';
 const injectCfg = (over) => ({ ...DEFAULTS.inject, ...(over || {}) });
+function seedPools(svc) {
+  svc.saveSoul(AXIS_SOUL);
+  svc.store.insertUnit({id:'pool-m',claim:'dsh-hui-memory 预算测试',body:'dsh-hui-memory 预算测试正文',body_sha:'pool-m-sha',status:'live',strength:.9,emotion:1});
+  svc.store.setVector('pool-m',[1,0]);
+  Object.defineProperty(svc,'embedder',{value:{embed:async()=>[1,0]}});
+}
+
 
 /* V-B6-1 三池额度各归各：出参给出 budgets，块上标 pool，三池字节各算各的 */
 {
   const svc = mkSvc();
+  seedPools(svc);
   const inj = await svc.injection({ firstTurn: true, query: TERM, queries: [TERM] });
   const b = inj.budgets || {};
   const pb = inj.poolBytes || {};
@@ -55,6 +63,7 @@ const injectCfg = (over) => ({ ...DEFAULTS.inject, ...(over || {}) });
 /* V-B6-4 人格块只计常驻池，命中块只计命中池（R20 池归属门） */
 {
   const svc = mkSvc();
+  seedPools(svc);
   const inj = await svc.injection({ firstTurn: true, query: TERM, queries: [TERM] });
   const pb = inj.poolBytes || {};
   const soulBlock = (inj.blocks || []).find((x) => x.kind === 'soul');
@@ -116,6 +125,7 @@ const injectCfg = (over) => ({ ...DEFAULTS.inject, ...(over || {}) });
 /* V-B6-7 三池账目随出参一起给出，便于验收直接核对（R12） */
 {
   const svc = mkSvc();
+  seedPools(svc);
   const inj = await svc.injection({ firstTurn: true, query: TERM, queries: [TERM] });
   const b = inj.budgets || {};
   const pb = inj.poolBytes || {};

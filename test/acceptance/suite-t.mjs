@@ -175,6 +175,8 @@ const bodyMap = (units) => {
 /* V-R07 空间隔离可筛：执据与归档清单按 space 过滤 */
 {
   const svc = mkSvc();
+  const id=addUnit(svc,{claim:'回放执据测试',body:'回放执据测试正文',strength:0.5});
+  svc.store.recordObservation({unit_id:id,kind:'mention'});
   const rep = await svc.replay({ dryRun: false });
   const rows = svc.store.receipts(200, { batch: rep.batch });
   const wrongSpace = rows.filter((r) => r.space_id !== 'default');
@@ -189,6 +191,8 @@ const bodyMap = (units) => {
 /* V-R08 执据完整：每条带 batch / space_id / op / target */
 {
   const svc = mkSvc();
+  const id=addUnit(svc,{claim:'回放执据测试',body:'回放执据测试正文',strength:0.5});
+  svc.store.recordObservation({unit_id:id,kind:'mention'});
   const rep = await svc.replay({ dryRun: false });
   const rows = svc.store.receipts(500, { batch: rep.batch });
   const noBatch = rows.filter((r) => r.batch === null || Number(r.batch) !== Number(rep.batch));
@@ -364,7 +368,8 @@ const bodyMap = (units) => {
 {
   const svc = mkSvc();
   const facts = svc.personaFactSet();
-  const src = facts[0];
+  if (!facts.length) addUnit(svc, {claim:'我偏爱清晰的记忆',body:'我偏爱清晰的记忆，因为可复查。',strength:0.95,emotion:1,status:'fixed'});
+  const src = svc.personaFactSet()[0];
   const id = addUnit(svc, { claim: src.claim, body: src.body || src.claim, strength: 0.95, emotion: 1, status: 'fixed' });
   const rep = await svc.replay({ dryRun: false });
   const failed = (rep.selfCheck && rep.selfCheck.failures || []).map((f) => f.code);
@@ -510,6 +515,7 @@ const bodyMap = (units) => {
   let ids = 0;
   let pass = 0;
   let fail = 0;
+  let skip = 0;
   const failures = [];
   for (const s of suites) {
     // 子套件必须用独立的测试库基名：否则 freshDb() 与父套件抢同一个 sqlite 文件，
@@ -525,8 +531,10 @@ const bodyMap = (units) => {
       if (!p[0] || !/^V-/.test(p[0])) continue;
       ids += 1;
       if (p[1] === 'PASS') pass += 1;
+      else if (p[1] === 'SKIP') skip += 1;
       else { fail += 1; failures.push(p[0] + ' ' + (p[2] || '')); }
     }
+    if (r.status !== 0) { fail++; failures.push(s + ' crashed'); }
     // 子套件跑完就清掉它自己的测试库，别在 tmp 里堆几百个文件
     try {
       for (const f of fs.readdirSync(path.dirname(childDb))) {
@@ -538,7 +546,7 @@ const bodyMap = (units) => {
   }
   rec('T', 'V-RG5', '回归：既有套件全绿（除本批外无失败）',
     ids > 100 && fail === 0,
-    JSON.stringify({ suites: suites.length, ids: ids, pass: pass, fail: fail, failures: failures.slice(0, 5) }));
+    JSON.stringify({ suites: suites.length, ids: ids, pass: pass, fail: fail, skip: skip, failures: failures.slice(0, 5) }));
 }
 
 /* V-RG6 人格块 63 条与召回块断言仍在（文件在、编号在） */

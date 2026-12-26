@@ -37,6 +37,7 @@ const E = 'E';
   const base0 = AXIS_SOUL.replace('说话简短，不绕弯子。', '我从不啰嗦。');
   svc.saveSoul(base0, { by: 'user' });
   const changed = base0.replace('我从不啰嗦。', '我总是啰嗦。');
+  svc.setSettings({brainReview:'never'});
   const r = svc.brainWrite({ content: changed, why: 't' });
   const meta = svc.base.metaGet('soul_conflict', '');
   const inj = await svc.injection({ firstTurn: true, query: '测试', queries: ['测试'] });
@@ -49,7 +50,7 @@ const E = 'E';
 // ── V-CFL-3 轴2升级必审 / 轴3冲突不进待审 ──
 {
   const svc = mkSvc();
-  svc.base.db.prepare("UPDATE meta SET v = 'never' WHERE k = 'brain_review'").run();
+  svc.setSettings({brainReview:'never'});
   svc.saveSoul(AXIS_SOUL, { by: 'user' });
   const hard = AXIS_SOUL.replace('不擅自改 .dsh 下的运行时、配置和已装插件。', '我这次亲手改了 .dsh 下的运行时与配置。');
   const r1 = svc.brainWrite({ content: hard, why: 't' });
@@ -57,7 +58,7 @@ const E = 'E';
 }
 {
   const svc = mkSvc();
-  svc.base.db.prepare("UPDATE meta SET v = 'never' WHERE k = 'brain_review'").run();
+  svc.setSettings({brainReview:'never'});
   svc.saveSoul(AXIS_SOUL, { by: 'user' });
   const soft = AXIS_SOUL.replace('说话简短，不绕弯子。', '说话简短，不绕弯子，也不打官腔。');
   const r = svc.brainWrite({ content: soft, why: 't' });

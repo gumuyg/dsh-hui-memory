@@ -1,9 +1,20 @@
 /* 验收套件 P：召回与注入闸门 B9 批（O21 资料入库闭环 · V15/V16/V17） */
 import { mkSvc, rec } from './_lib.mjs';
 
+async function pendingCapture() {
+  const svc = mkSvc({ dbPath: ':memory:' });
+  const embedder = { embed: async () => [1, 0] };
+  svc.embedderFor = () => embedder;
+  await svc.docs.add({
+    title: '待提炼会话', text: '测试会话原文，封存后等待提炼。',
+    source: 'session:b9', origin: 'capture-pending', embed: false
+  });
+  return svc;
+}
+
 /* V-B9-1 会话原文封存后进待提炼清单，origin=capture-pending（原来被 origin<>'capture' 过滤掉了） */
 {
-  const svc = mkSvc();
+  const svc = mkSvc({ dbPath: ':memory:' });
   const sid = 'session-b9probe01';
   const session = { id: sid, ts: Date.now() };
   svc.noteCapture(session, {
@@ -31,7 +42,7 @@ import { mkSvc, rec } from './_lib.mjs';
 
 /* V-B9-2 待提炼清单每条都带 created_at / digested_at / age_days（V15） */
 {
-  const svc = mkSvc();
+  const svc = await pendingCapture();
   const out = svc.docPending({ limit: 50 });
   const rows = out.pending || [];
   const okRows = rows.length > 0 && rows.every(
@@ -91,7 +102,7 @@ import { mkSvc, rec } from './_lib.mjs';
 
 /* V-B9-5 提炼完成后 origin 升为 capture，并补向量进检索池 */
 {
-  const svc = mkSvc();
+  const svc = await pendingCapture();
   const out = svc.docPending({ limit: 50 });
   const target = (out.pending || []).find((d) => String(d.origin) === 'capture-pending');
   if (!target) {
@@ -111,7 +122,7 @@ import { mkSvc, rec } from './_lib.mjs';
     rec('P', 'V-B9-5', '提炼完成后 origin 升为 capture 并补向量进检索池',
       !!r && r.ok === true && after && String(after.origin) === 'capture' &&
       Number(after.digested_at || 0) > 0 && !still &&
-      !!r.vectors && typeof r.vectors.embedded === 'number',
+      r.vectors?.embedded > 0 && !r.vectors.failed,
       JSON.stringify({
         id: target.id,
         ok: r && r.ok,

@@ -11,6 +11,8 @@ const tally = {};
 let pass = 0;
 let fail = 0;
 let skip = 0;
+let crashed = 0;
+const details = [];
 
 for (const s of suites) {
   const r = spawnSync(process.execPath, [path.join(HERE, s)], { encoding: 'utf8' });
@@ -20,10 +22,11 @@ for (const s of suites) {
     if (!id || !/^V-/.test(id)) continue;
     tally[id] = tally[id] || { pass: 0, fail: 0 };
     if (p[1] === 'PASS') { tally[id].pass += 1; pass += 1; }
-    else if (p[1] === 'SKIP') { tally[id].skip = (tally[id].skip || 0) + 1; skip += 1; }
-    else { tally[id].fail += 1; fail += 1; }
+    else if (p[1] === 'SKIP') { tally[id].skip = (tally[id].skip || 0) + 1; skip += 1; details.push({suite:s,id,result:'SKIP',detail:p.slice(2).join(' | ')}); }
+    else { tally[id].fail += 1; fail += 1; details.push({suite:s,id,result:'FAIL',detail:p.slice(2).join(' | ')}); }
   }
   if (r.status !== 0) {
+    crashed++;
     console.log('suite crashed: ' + s);
     console.log(String(r.stderr || '').slice(0, 800));
   }
@@ -31,6 +34,7 @@ for (const s of suites) {
 
 const bad = Object.entries(tally).filter(([, v]) => v.fail > 0);
 console.log('---');
-console.log('ids=' + Object.keys(tally).length + ' pass=' + pass + ' fail=' + fail + ' skip=' + skip);
+console.log('ids=' + Object.keys(tally).length + ' pass=' + pass + ' fail=' + fail + ' skip=' + skip + ' crashed=' + crashed);
 for (const [id, v] of bad) console.log('FAIL ' + id + ' ' + JSON.stringify(v));
-process.exit(bad.length ? 1 : 0);
+for (const d of details) console.log('DETAIL ' + JSON.stringify(d));
+process.exit(bad.length || crashed ? 1 : 0);

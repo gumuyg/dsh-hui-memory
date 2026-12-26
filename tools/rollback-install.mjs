@@ -15,28 +15,32 @@
 // 不动：.hui 记忆库、profile 里其它插件、bundles 的其余条目。
 // 注意：回退后需要重启 DSH 才生效（宿主已把旧模块读进内存）。
 
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, mkdtempSync, lstatSync } from 'node:fs';
 import { dirname, join, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 
-// Windows 上不能删除/重命名「自己的当前工作目录」——先挪出去，否则 EPERM
+// Windows 上不能删除/重命名「自己的当前工作目录」——先记录再挪出去。
+const originalCwd = process.cwd();
 try { process.chdir(tmpdir()); } catch {}
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PROFILE = process.env.DSH_PROFILE_DIR || resolve(HERE, '..', '..', '..');
+const profileIdx = process.argv.indexOf('--profile');
+const inferred = resolve(HERE, '..', '..', '..');
+const PROFILE = resolve((profileIdx >= 0 && process.argv[profileIdx + 1]) || process.env.DSH_PROFILE_DIR || (basename(dirname(resolve(HERE, '..'))) === 'node_modules' ? inferred : originalCwd));
 const NM = join(PROFILE, 'node_modules');
 const PLUGIN = 'dsh-hui-memory';
 const DST = join(NM, PLUGIN);
 
+const distIdx = process.argv.indexOf('--dist');
 const DIST_CANDIDATES = [
-  'D:/DSH-work/长记忆存储开发/dist',
+  (distIdx >= 0 && process.argv[distIdx + 1]) || process.env.HUI_DIST_DIR || resolve(HERE, '..', 'dist'),
   resolve(HERE, '..', '..', 'dist'),
-];
+].map(d => resolve(d));
 const DIST = DIST_CANDIDATES.find((d) => existsSync(d)) || DIST_CANDIDATES[0];
 
-const stamp = () => new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
+const stamp = () => new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 17);
 const die = (m) => { console.error('✗ ' + m); process.exit(1); };
 const ok = (m) => console.log('  ✓ ' + m);
 const info = (m) => console.log('  · ' + m);
@@ -83,7 +87,8 @@ function copyTree(from, to) {
   for (const name of readdirSync(from)) {
     if (name === 'node_modules' || name === 'tmp' || name === '.hui' || name === '.git' || name.includes('.bak')) continue;
     const src = join(from, name);
-    const st = statSync(src);
+    const st = lstatSync(src);
+    if (st.isSymbolicLink()) continue;
     if (st.isDirectory()) copyTree(src, join(to, name));
     else cpSync(src, join(to, name));
   }
@@ -92,13 +97,13 @@ function copyTree(from, to) {
 function verify(dir) {
   const need = ['package.json', 'lib/index.js', 'lib/routes.js', 'lib/client.js', 'lib/full-page.html', 'cordis.patch.yml'];
   const miss = need.filter((f) => !existsSync(join(dir, f)));
-  if (miss.length) die('回退后缺文件：' + miss.join(', '));
+  if (miss.length) throw new Error('回退候选缺文件：' + miss.join(', '));
   ok('关键文件齐（' + need.length + ' 项）');
   try {
     execFileSync(process.execPath, ['-e', "import('./lib/index.js').then(()=>process.exit(0)).catch(e=>{console.error(e.message);process.exit(1)})"], { cwd: dir, stdio: 'pipe', timeout: 60000 });
     ok('lib/index.js 能 import');
   } catch (e) {
-    die('lib/index.js import 失败：' + String(e.stderr || e.message).split('\n')[0]);
+    throw new Error('lib/index.js import 失败：' + String(e.stderr || e.message).split('\n')[0]);
   }
   const v = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version;
   ok('版本 ' + v);
@@ -114,7 +119,9 @@ function rollbackTo(target) {
     if (!b) die('没有备份可用');
     src = b.path;
   } else if (target.startsWith('dist:')) {
-    const p = join(DIST, PLUGIN + '-' + target.slice(5));
+    const version = target.slice(5);
+    if (!/^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?$/.test(version)) die('dist 版本号格式无效');
+    const p = join(DIST, PLUGIN + '-' + version);
     if (!existsSync(p)) die('没有这个 dist 版本：' + p);
     src = p;
   } else {
@@ -124,36 +131,42 @@ function rollbackTo(target) {
   }
 
   // 先校验来源完整，再动目标目录——避免把好的换成坏的
-  const srcNeed = ['package.json', 'lib/index.js'];
+  const srcNeed = ['package.json', 'lib/index.js', 'lib/routes.js', 'lib/client.js', 'lib/full-page.html', 'cordis.patch.yml'];
   const srcMiss = srcNeed.filter((f) => !existsSync(join(src, f)));
   if (srcMiss.length) die('来源不完整，缺：' + srcMiss.join(', ') + ' → ' + src);
-  ok('来源校验通过：' + basename(src));
-
-  // 重命名而不是删除：Windows 上更可靠，且这次回退本身可撤回
-  const aside = DST + '.bak-' + stamp() + '-prerollback';
-  try {
-    renameSync(DST, aside);
-    ok('当前版本已重命名为 ' + basename(aside));
-  } catch (e) {
-    die('无法重命名当前目录（可能被 DSH 占用）：' + e.code + '。先关掉 DSH 再试，或用 --to 前手工 mv。');
-  }
-
-  try {
-    copyTree(src, DST);
-    ok('已复制 ' + basename(src) + ' → dsh-hui-memory');
-  } catch (e) {
-    // 复制失败：把包装回去，别留下半成品
-    try { rmSync(DST, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch {}
-    try { renameSync(aside, DST); } catch {}
-    die('复制失败，已尝试还原：' + e.message);
-  }
-
-  const v = verify(DST);
-
   const profilePkg = join(PROFILE, 'package.json');
+  if (!existsSync(profilePkg)) die('找不到指定 profile 的 package.json');
   const raw = readFileSync(profilePkg, 'utf8');
   const pkg = JSON.parse(raw);
-  const bundles = (pkg.dsh && pkg.dsh.profile && pkg.dsh.profile.bundles) || [];
+  if (!Array.isArray(pkg.dsh?.profile?.bundles)) die('profile 缺少 bundles 数组，未更改安装');
+  verify(src);
+  ok('来源校验通过：' + basename(src));
+
+  // 先将候选复制到同一文件系统上的临时目录并校验；只有候选可加载才交换。
+  const aside = DST + '.bak-' + stamp() + '-prerollback';
+  if (existsSync(aside)) die('同名备份已存在');
+  const stage = mkdtempSync(join(NM, '.hui-rollback-'));
+  let moved = false;
+  let v;
+  try {
+    copyTree(src, stage);
+    v = verify(stage);
+    if (readFileSync(profilePkg, 'utf8') !== raw) throw new Error('profile 配置已变化，请重新执行');
+    renameSync(DST, aside);
+    moved = true;
+    renameSync(stage, DST);
+    ok('当前版本已备份：' + basename(aside));
+    ok('候选版本已校验并安装：' + basename(src));
+  } catch (e) {
+    if (moved && !existsSync(DST)) {
+      try { renameSync(aside, DST); } catch (restoreError) { console.error('恢复失败，旧版仍在：' + aside, restoreError.message); }
+    }
+    throw e;
+  } finally {
+    if (existsSync(stage) && dirname(stage) === NM && basename(stage).startsWith('.hui-rollback-')) rmSync(stage, { recursive: true, force: true });
+  }
+
+  const bundles = pkg.dsh.profile.bundles;
   if (!bundles.includes(PLUGIN)) {
     bundles.push(PLUGIN);
     pkg.dsh = pkg.dsh || {};
@@ -175,5 +188,5 @@ if (process.argv.includes('--list') || process.argv.length <= 2) list();
 else {
   const to = arg('to');
   if (!to) die('缺 --to（用 --list 看可选项）');
-  rollbackTo(to);
+  try { rollbackTo(to); } catch (e) { die(e.message); }
 }

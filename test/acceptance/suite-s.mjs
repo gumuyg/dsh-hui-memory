@@ -17,7 +17,9 @@ import { scoreUnit } from '../../lib/engine.js';
 // V27：每条命中结果 channel 非空且属于四枚举（O8 通道标记的配套面）
 {
   const svc = mkSvc();
-  const r = await svc.recall('回放事务里权重是怎么改的');
+  const query = '回放事务里权重是怎么改的';
+  svc.store.insertUnit({ id: 's-channel', claim: query, body: query, body_sha: 's-channel' });
+  const r = await svc.recall(query);
   const hits = (r && r.hits) || [];
   const ok = hits.length > 0 && hits.every((h) => ['semantic', 'lexical', 'expanded', 'identity'].includes(h.channel));
   rec('S', 'V-B1-4', 'V27 命中结果 channel 非空且属四枚举', ok, JSON.stringify({ n: hits.length, channels: [...new Set(hits.map((h) => h.channel))] }));

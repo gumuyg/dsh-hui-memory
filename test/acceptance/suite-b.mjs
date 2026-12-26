@@ -107,10 +107,11 @@ const V2 = AXIS_SOUL + '\n\n## 轴 3 · 表达与风格\n\n补充：说话再短
 {
   const svc = mkSvc();
   svc.saveSoul(AXIS_SOUL, { by: 'user' });
-  svc.brainWrite({ content: V2, why: 'test' });
+  svc.setSettings({brainReview:'never'});
+  const write = svc.brainWrite({ content: V2, why: 'test' });
   const rows = svc.base.db.prepare('SELECT op, before_json, after_json FROM receipts WHERE op = ? ORDER BY id DESC').all('brain-write');
   const r0 = rows[0];
   let after = null; try { after = JSON.parse(String(r0 && r0.after_json || '{}')); } catch {}
-  const hasText = after && typeof after.text === 'string' && after.text.length > 20;
+  const hasText = write.ok === true && after && typeof after.text === 'string' && after.text.length > 20;
   rec(B, 'V-VER-9', '执据存正文全文', !!hasText, JSON.stringify({ keys: after ? Object.keys(after) : [], textLen: after && after.text ? after.text.length : 0 }));
 }

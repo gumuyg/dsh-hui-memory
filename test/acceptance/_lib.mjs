@@ -3,19 +3,21 @@ import { DEFAULTS } from '../../lib/config.js';
 import { parseAxes, coreBytes } from '../../lib/persona.js';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
 
-const ROOT = 'D:/DSH-work/长记忆存储开发/dsh-hui-memory';
-const SRC_DB = 'D:/DSH-work/role/.hui/hui.db';
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const SRC_DB = process.env.DSH_HUI_TEST_FIXTURE || '';
 // 测试库基名：可被 DSH_HUI_TEST_DB 覆盖 —— 嵌套跑子套件时必须给子进程换一个基名，
 // 否则子套件的 freshDb() 会和父套件抢同一个 sqlite 文件（WAL 脏状态互相刷）。
-const TEST_DB = process.env.DSH_HUI_TEST_DB || ROOT + '/tmp/hui.test.db';
+const TEST_DB = process.env.DSH_HUI_TEST_DB || path.join(fs.mkdtempSync(path.join(tmpdir(), 'hui-acceptance-')), 'hui.test.db');
 const OUT = ROOT + '/tmp/acceptance';
 fs.mkdirSync(OUT, { recursive: true });
 
 const results = [];
 function rec(batch, id, name, ok, detail) {
   results.push({ batch, id, name, ok, detail });
-  const line = [id, ok ? 'PASS' : 'FAIL', name, detail === undefined ? '' : String(detail)].join(' | ');
+  const line = [id, ok === 'SKIP' ? 'SKIP' : ok ? 'PASS' : 'FAIL', name, detail === undefined ? '' : String(detail)].join(' | ');
   fs.appendFileSync(OUT + '/persona-' + batch + '.log', line + '\n');
   console.log(line);
 }
@@ -28,7 +30,7 @@ function freshDb(tag = '') {
   for (const suffix of ['-wal', '-shm']) {
     try { fs.unlinkSync(p + suffix); } catch { /* 不存在就算了 */ }
   }
-  try { fs.copyFileSync(SRC_DB, p); } catch (e) { console.log('copy failed', e.message); }
+  if (SRC_DB) fs.copyFileSync(SRC_DB, p);
   return p;
 }
 function mkSvc(overrides = {}) {

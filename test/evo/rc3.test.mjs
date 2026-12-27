@@ -101,6 +101,8 @@ test('主题卡只前移有证据的匹配原文，同一预算下验证、版�
   const next=await inject(s,'扬州',ctx('u','S2'));
   feedback(s,{task:next.task,object:card.id,signal:-1,query:'扬州'});
   assert.equal(s.get('auto'),null);
+  assert.equal(plans(s)[0].automaticRollback,true);
+  assert.equal(plans(s)[0].state,'undone');
   undo(s,result.executed);assert.equal(s.item(card.id).body,card.body);
 });
 import {ingest} from '../../lib/evo/docs.mjs';

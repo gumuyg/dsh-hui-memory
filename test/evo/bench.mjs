@@ -10,7 +10,7 @@ const labels=['记忆衰减','中文表达','代码函数','工作项目','生�
 const fixture=i=>'n'+String(i).padStart(5,'0');
 console.log(JSON.stringify({startup:ms()-started,rss:ram(),runtime:process.version,sqlite:process.versions.sqlite}));
 let count=0;
-for(const n of [1000,3000,5000,10000]){
+for(const n of [1000,3000,5000,10000,20000]){
   const begin=ms();
   while(count<n){
     s.atomic(()=>{

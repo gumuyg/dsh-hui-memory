@@ -8,3 +8,8 @@ output/
 *.log
 *.private
 .env*
+
+growth-demo/
+private/
+operator.json
+hub.json

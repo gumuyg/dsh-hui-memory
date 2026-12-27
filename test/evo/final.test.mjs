@@ -92,7 +92,7 @@ test('工作台刷新后跟随宿主返回的版本，不保留编译时旧标�
   const desk=Object.assign(Object.create(Desk.prototype),{el,embedded:true,page:'memory',rev:0,
     $:selector=>selector==='#version'?footer:selector==='main'?main:{},render:()=>'',curve(){}});
   for(const version of ['1.0.0-rc.3.2','1.0.0']){
-    desk.req=async()=>({id:'default',spaces:[],groups:{},version});
+    desk.req=async op=>op==='libraries'?{entries:[{id:'local'}]}:{id:'default',spaces:[],groups:{},version};
     await desk.refresh();
     assert.equal(footer.textContent,version);
   }

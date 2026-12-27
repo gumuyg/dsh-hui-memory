@@ -1,8 +1,8 @@
 {
   "name": "dsh-hui-memory",
-  "version": "1.0.0-rc.3.2",
+  "version": "1.0.0-rc.4.0",
   "type": "module",
-  "description": "洄 · 自主进化审核候选版",
+  "description": "洄 · Agent 自主成长审核候选版",
   "main": "./lib/evo/plugin.mjs",
   "exports": {
     ".": "./lib/evo/plugin.mjs",
@@ -13,7 +13,8 @@
     "./docs/*.md": "./docs/*.md"
   },
   "bin": {
-    "hui-review": "./bin/review.mjs"
+    "hui-review": "./bin/review.mjs",
+    "hui-group": "./bin/group.mjs"
   },
   "dsh": {
     "bundle": {
@@ -24,7 +25,7 @@
     }
   },
   "scripts": {
-    "start": "node bin/review.mjs serve ./review-db",
+    "start": "node bin/review.mjs start ./growth-demo",
     "build": "node tools/build-evo.mjs",
     "test": "node --test test/evo/*.test.mjs",
     "contracts": "node tools/contracts.mjs"
@@ -60,8 +61,9 @@
     "cordis.patch.yml",
     "locale/*.json",
     "审核入口.md",
-    "docs/evidence",
-    "NOTICE.txt"
+    "NOTICE.txt",
+    "bin/group.mjs",
+    "docs/成长版*.md"
   ],
   "private": true
 }

@@ -11,7 +11,7 @@ async page=>{
  try{
    await to.locator('#sky[data-ready=webgl][data-count="1"]').waitFor({state:'attached',timeout:25000});
    const url=new URL(to.url());
-   return {space:url.searchParams.get('space')==='default',search:await to.locator('[name=q]').inputValue()===q,
+   return {library:url.searchParams.get('library')==='role'&&await to.locator('#library').inputValue()==='role',space:url.searchParams.get('space')==='default',search:await to.locator('[name=q]').inputValue()===q,
      selected:previous.includes(q)&&previous===await to.locator('#detail h2').first().textContent(),
      tiers:await to.locator('[name=limit] option').count(),errors};
  }finally{await to.close()}

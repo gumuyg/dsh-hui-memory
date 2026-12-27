@@ -17,6 +17,7 @@ const out=`/* 洄 · 审核工作台，运行 node tools/build-evo.mjs 重建 */
  ${scene}
  ${read('lib/evo/workbench.js')}
  ${read('lib/evo/pages.js')}
+ ${read('lib/evo/dashboard.js')}
  ${read('lib/evo/map.js')}
  return module.exports;
  }};

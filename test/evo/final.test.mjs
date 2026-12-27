@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {join} from 'node:path';
@@ -81,4 +83,17 @@ test('折叠资料必须同源同版、分段原文完全一致，禁止仅凭�
   assert.ok(equivalent(a,b,p,p));
   for(const patch of [{source:'other'},{version:2},{archived:1},{sha:''},{occurred_at:3}])assert.ok(!equivalent(a,{...b,...patch},p,p));
   assert.ok(!equivalent(a,b,p,[{...p[0],text:'乙'}]));
+});
+
+test('工作台刷新后跟随宿主返回的版本，不保留编译时旧标签',async()=>{
+  const code=readFileSync(new URL('../../lib/evo/workbench.js',import.meta.url),'utf8');
+  const Desk=runInNewContext(code+'\nDesk',{module:{},AbortController,clearTimeout});
+  const footer={},main={},el={querySelectorAll:()=>[]};
+  const desk=Object.assign(Object.create(Desk.prototype),{el,embedded:true,page:'memory',rev:0,
+    $:selector=>selector==='#version'?footer:selector==='main'?main:{},render:()=>'',curve(){}});
+  for(const version of ['1.0.0-rc.3.2','1.0.0']){
+    desk.req=async()=>({id:'default',spaces:[],groups:{},version});
+    await desk.refresh();
+    assert.equal(footer.textContent,version);
+  }
 });

@@ -1,19 +1,19 @@
 {
   "name": "dsh-hui-memory",
-  "version": "0.3.0",
+  "version": "1.0.0-rc.3.2",
   "type": "module",
-  "description": "洄 · 独立记忆插件：单元 + 连接权重的长期记忆库（多空间 / Provider / 3D 星图工作台 / Soul 注入）",
-  "main": "./lib/index.js",
+  "description": "洄 · 自主进化审核候选版",
+  "main": "./lib/evo/plugin.mjs",
   "exports": {
-    ".": "./lib/index.js",
-    "./client": "./lib/client.js",
+    ".": "./lib/evo/plugin.mjs",
+    "./client": "./lib/evo/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json",
     "./docs/*.md": "./docs/*.md"
   },
   "bin": {
-    "hui": "./bin/hui.mjs"
+    "hui-review": "./bin/review.mjs"
   },
   "dsh": {
     "bundle": {
@@ -24,34 +24,18 @@
     }
   },
   "scripts": {
-    "start": "node ./bin/hui.mjs",
-    "test": "node --test test/seeds.test.js test/v3-acceptance.test.js test/regression.test.js test/reliability.test.js test/workspaces.test.js",
-    "test:persona": "node test/acceptance/run-all.mjs",
-    "migrate": "node ./bin/hui.mjs migrate",
-    "stat": "node ./bin/hui.mjs stat",
-    "seed": "node ./lib/seed-demo.js",
-    "replay": "node ./bin/hui.mjs replay",
-    "recall": "node ./bin/hui.mjs recall",
-    "build": "node tools/build-client.mjs",
-    "preview": "node preview/serve.js",
-    "test:core": "node --test test/seeds.test.js test/v3-acceptance.test.js test/regression.test.js test/reliability.test.js test/workspaces.test.js",
-    "test:host": "node test/export-check.mjs",
-    "export": "node tools/export.mjs",
-    "prepack": "npm run build",
-    "test:ui": "node test/ui-smoke.cjs"
-  },
-  "peerDependencies": {
-    "dsh-mnemon": ">=0.5.36"
-  },
-  "peerDependenciesMeta": {
-    "dsh-mnemon": {
-      "optional": true
-    }
+    "start": "node bin/review.mjs serve ./review-db",
+    "build": "node tools/build-evo.mjs",
+    "test": "node --test test/evo/*.test.mjs",
+    "contracts": "node tools/contracts.mjs"
   },
   "dependencies": {},
-  "devDependencies": {},
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "esbuild": "0.25.12"
+  },
   "engines": {
-    "node": ">=22.13"
+    "node": ">=24.0"
   },
   "keywords": [
     "dsh",
@@ -63,23 +47,21 @@
   ],
   "license": "MIT",
   "files": [
-    "lib/*.js",
-    "lib/*.html",
-    "lib/ui/*.js",
-    "lib/star-static/*",
-    "bin/hui.mjs",
-    "tools/*.mjs",
+    "lib/evo",
+    "lib/atlas.js",
+    "lib/ui/03-regions.js",
+    "lib/ui/03-scene.js",
+    "tools/build-evo.mjs",
+    "tools/contracts.mjs",
+    "test/evo",
+    "bin/review.mjs",
+    "docs/进化版*.md",
+    "vendor/three.min.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "README.md",
-    "INSTALL.md",
-    "docs/*.md",
-    "docs/shots/*.png",
-    "preview/*",
-    "vendor/three.min.js",
-    "test/**/*.js",
-    "test/**/*.mjs",
-    "test/**/*.cjs",
-    "docs/*.txt"
-  ]
+    "审核入口.md",
+    "docs/evidence",
+    "NOTICE.txt"
+  ],
+  "private": true
 }

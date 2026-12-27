@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {lab,put,ctx} from './helpers.mjs';
+import {now} from '../../lib/evo/db.mjs';
+import {inject,rank} from '../../lib/evo/recall.mjs';
+import {propose,execute,feedback} from '../../lib/evo/evolution.mjs';
+import {defaults} from '../../lib/evo/options.mjs';
+import {decay,preview,replay,revertBatch} from '../../lib/evo/replay.mjs';
+import {distill,undoCard,goals,deepReplay} from '../../lib/evo/brain.mjs';
+import {ingest,capture,importBatch} from '../../lib/evo/docs.mjs';
+
+test('半衰期、固化、触底、真实使用与饱和强化',t=>{
+  const {s}=lab(t),x=put(s,'日记');
+  const half=Math.log(2)/defaults.memory.lambda;
+  assert.ok(Math.abs(half/24-180.5)<1);
+  const run=(x,h,f=[])=>decay(x,x.lastSettle+h*3600,defaults.memory,f);
+  assert.ok(Math.abs(run(x,half).strength-x.strength/2)<1e-8);
+  assert.equal(run(x,half*2).status,'deep');
+  assert.equal(run(x,half*8).status,'archived');
+  assert.equal(run({...x,status:'fixed'},half*10).strength,x.strength);
+  assert.equal(run(x,0,[{signal:1}]).strength,.55+.45*.15);
+  assert.ok(run(x,0,Array(200).fill({signal:1})).strength<=1);
+});
+test('反馈驱动、批次失败原子性、幂等与回滚、深度不强化自身',async t=>{
+  const {s}=lab(t);
+  const x=put(s,'东湖步道'),y=put(s,'散步路线');s.link(x.id,y.id,'关联',.4);
+  const delivery=await inject(s,'东湖',ctx('t'));assert.equal(preview(s).rows.length,0);
+  feedback(s,{task:delivery.task,object:x.id,signal:1});
+  const plan=preview(s);assert.equal(plan.rows.length,1);
+  assert.throws(()=>replay(s,plan,()=>false));assert.equal(s.item(x.id).version,1);
+  replay(s,plan);assert.equal(s.item(x.id).uses,1);assert.ok(s.one('SELECT w FROM edges').w>.4);
+  assert.throws(()=>replay(s,plan));assert.equal(preview(s).rows.length,0);
+  goals(s,'东湖学习');const result=deepReplay(s);assert.ok(result.picks.some(r=>r.goal));assert.equal(result.cards.length,1);
+  deepReplay(s);assert.equal(s.item(x.id).uses,1);
+  revertBatch(s,plan.id);assert.equal(s.item(x.id).uses,0);assert.equal(s.one("SELECT w FROM edges WHERE kind='关联'").w,.4);
+  assert.equal(preview(s).rows.length,1);
+});
+test('卡片合并去重、证据失效、人格隔离与版本比较',async t=>{
+  const {s}=lab(t),x=put(s,'园林','苏州园林'),y=put(s,'古建','古建风格');
+  const card=distill(s,[x.id,x.id],'园林');assert.equal(card.evidence.length,1);
+  assert.equal(distill(s,[x.id]).version,1);
+  const joined=distill(s,[y.id],'园林');assert.equal(joined.evidence.length,2);
+  assert.equal((await inject(s,'银河星系',ctx('t'))).text,'');
+  assert.match((await inject(s,'园林',ctx('t2'))).text,/相关主题/);
+  assert.equal(s.list("kind='core'").length,0);
+  const prev=undoCard(s,joined);assert.equal(prev.body,card.body);
+  const p=propose(s,{kind:'core',target:x.id,version:1,text:'保持好奇'});
+  assert.throws(()=>execute(s,p.id,'rule'));execute(s,p.id,'reviewer');
+  assert.equal(s.list("kind='core'").length,1);
+  execute(s,propose(s,{kind:'correct',target:x.id,version:1,text:'拙政园'}).id,'reviewer');
+  assert.equal(s.current(prev),false);assert.ok(!rank(s,'园林').some(v=>v.item.id===card.id));
+});
+test('内外分离、增量解析、证据定位、冲突与去重、失效后不注入',async t=>{
+  const {s}=lab(t);
+  const d={source:'file1',title:'城市',body:'古城是苏州。\n景点是园林。'};
+  const a=ingest(s,d);assert.equal(a.facts,2);assert.ok(ingest(s,d).duplicate);
+  const old=s.list("kind='passage' ORDER BY rowid")[0];
+  assert.throws(()=>ingest(s,{...d,body:'更新内容'}));
+  const update=ingest(s,{...d,version:1,body:'古城是苏州。\n景点是拙政园。'});
+  assert.equal(update.kept,1);assert.equal(update.removed,1);
+  assert.ok(!rank(s,'园林').length);assert.equal(s.item(old.id).version,2);
+  const proof=rank(s,'苏州').find(r=>r.item.kind==='knowledge').item;
+  assert.ok(s.item(proof.source).body.includes(proof.body));
+  assert.throws(()=>distill(s,[proof.id]));
+  assert.throws(()=>propose(s,{kind:'core',text:'外部',target:proof.id,version:proof.version}));
+  capture(s,'session1','turn1','苏州看花');
+  const answer=await inject(s,'苏州',ctx('t'));assert.match(answer.text,/内部证据/);assert.match(answer.text,/外部证据/);
+  const result=importBatch(s,[{...d,source:'file2',body:'古城是北京。'},{...d,body:''}]);
+  assert.ok(result[0].ok&&!result[1].ok);
+  assert.equal(s.list("kind='entity' AND json_extract(data,'$.claim')='古城'").length,1);
+  assert.ok(s.one("SELECT 1 FROM edges WHERE kind='冲突'"));
+  assert.equal((await inject(s,'古城',ctx('x','S2'))).text,'');
+  const p=propose(s,{kind:'archive',target:a.id,version:2});execute(s,p.id,'reviewer');
+  assert.equal(s.current(s.item(old.id)),false);
+  assert.ok(!rank(s,'拙政园').length);
+});
+

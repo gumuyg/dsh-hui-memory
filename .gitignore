@@ -1,8 +1,10 @@
 node_modules/
-tmp/
+review-db/
+output/
 .hui/
-*.bak
-*.bak-*
+*.db
+*.db-*
+*.sqlite
 *.log
-.DS_Store
-dist/
+*.private
+.env*

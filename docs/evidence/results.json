@@ -1,0 +1,2136 @@
+{
+  "version": "1.0.0-rc.3.2",
+  "preserved": {
+    "checkedFiles": 155,
+    "uncommittedEntries": 108,
+    "originalSourceAndGitAndDatabaseUnchanged": true
+  },
+  "installed": false,
+  "project": {
+    "approval": {
+      "receipts": 2,
+      "reviews": 0,
+      "inactive": 2,
+      "duplicates": 0
+    },
+    "exceptions": 0,
+    "unresolvedPairs": 0,
+    "receiptPayloads": 363,
+    "retainedChanges": 7,
+    "spaces": 7,
+    "units": 69,
+    "links": 78,
+    "documents": 89,
+    "verified": 2735,
+    "held": 317,
+    "receipts": {
+      "moved": 179,
+      "review": 0,
+      "history": 138
+    },
+    "records": 1650,
+    "edges": 1569,
+    "originals": 2735,
+    "references": 1491,
+    "visible": 1207,
+    "visibleEdges": 1163,
+    "untrusted": 87,
+    "missing": 1154,
+    "unassigned": {
+      "receipts": 138
+    },
+    "roundtrip": true,
+    "restored": {
+      "restored": 7,
+      "paused": true
+    }
+  },
+  "role": {
+    "approval": {
+      "receipts": 92,
+      "reviews": 3,
+      "inactive": 0,
+      "duplicates": 0
+    },
+    "exceptions": 44,
+    "unresolvedPairs": 0,
+    "receiptPayloads": 39671,
+    "retainedChanges": 1,
+    "spaces": 1,
+    "units": 229,
+    "links": 127,
+    "documents": 431,
+    "verified": 45901,
+    "held": 39254,
+    "receipts": {
+      "moved": 37798,
+      "review": 0,
+      "history": 1456
+    },
+    "records": 2726,
+    "edges": 2203,
+    "originals": 45901,
+    "references": 2065,
+    "visible": 1823,
+    "visibleEdges": 1414,
+    "untrusted": 1075,
+    "missing": 1548,
+    "unassigned": {
+      "links": 16,
+      "receipts": 1456,
+      "tombstones": 2,
+      "embedding_vectors": 26
+    },
+    "roundtrip": true,
+    "restored": {
+      "restored": 1,
+      "paused": true
+    }
+  },
+  "projectVectors": {
+    "spaces": 7,
+    "profile": "bf9dbb6be18f447b4168b39e2b10616e505e34437c22d92ade2372a12433ad16",
+    "checked": 1154,
+    "reused": 897,
+    "computed": 257,
+    "restored": true
+  },
+  "roleVectors": {
+    "spaces": 1,
+    "profile": "bf9dbb6be18f447b4168b39e2b10616e505e34437c22d92ade2372a12433ad16",
+    "checked": 1548,
+    "reused": 1536,
+    "computed": 12,
+    "restored": true
+  },
+  "legacyChecks": {
+    "pluginFiles": 126,
+    "configFiles": 9,
+    "primaryVerified": true,
+    "roleVerified": true,
+    "personaFile": true
+  },
+  "actions": {
+    "deliveries": [
+      {
+        "arrival": true,
+        "bytes": 190
+      },
+      {
+        "arrival": false,
+        "bytes": 0
+      }
+    ],
+    "saved": 1,
+    "onlyPublic": true
+  },
+  "idle": {
+    "host": {
+      "provider": "agnes",
+      "model": "agnes-3.0-flash",
+      "status": "空闲可用"
+    },
+    "job": {
+      "state": "done",
+      "offset": 1,
+      "accepted": 1
+    },
+    "plans": [
+      [
+        "tune",
+        "done",
+        "verify",
+        2,
+        1
+      ]
+    ],
+    "weights": [
+      0.025
+    ]
+  },
+  "projectRecovery": {
+    "spaces": 7,
+    "rows": 1154,
+    "verified": 1154,
+    "semanticMs": [
+      542,
+      653,
+      610
+    ],
+    "retainedChanges": 7,
+    "versions": 2,
+    "preexistingEdited": 1,
+    "preexistingArchived": 1,
+    "audited": true,
+    "deletedExcluded": true,
+    "rollbackExact": true,
+    "vectorBytesVerified": true
+  },
+  "roleRecovery": {
+    "spaces": 1,
+    "rows": 1548,
+    "verified": 1548,
+    "semanticMs": [
+      584
+    ],
+    "retainedChanges": 1,
+    "versions": 2,
+    "preexistingEdited": 1,
+    "preexistingArchived": 1,
+    "audited": true,
+    "deletedExcluded": true,
+    "rollbackExact": true,
+    "vectorBytesVerified": true
+  },
+  "audit": {
+    "project": {
+      "mapped": 2,
+      "versions": 0,
+      "inactive": 2,
+      "states": {},
+      "tombstones": 0,
+      "retainedClaims": 0,
+      "exception": {},
+      "allRawVerified": true
+    },
+    "role": {
+      "missingEndpoints": 22,
+      "mapped": 92,
+      "versions": 3,
+      "inactive": 0,
+      "states": {
+        "fixed": 24,
+        "live": 66,
+        "tombstone": 2
+      },
+      "tombstones": 2,
+      "retainedClaims": 2,
+      "exception": {
+        "links": 16,
+        "tombstones": 2,
+        "embedding_vectors": 26
+      },
+      "allRawVerified": true
+    }
+  },
+  "archivePages": [
+    {
+      "root": "project",
+      "spaces": 7,
+      "review": 0,
+      "history": 138,
+      "vectors": 1154,
+      "paused": true,
+      "unauthorizedAccess": false,
+      "checkedAllPages": true
+    },
+    {
+      "root": "role",
+      "spaces": 1,
+      "review": 0,
+      "history": 1456,
+      "vectors": 1548,
+      "paused": true,
+      "unauthorizedAccess": false,
+      "checkedAllPages": true
+    }
+  ],
+  "daily": {
+    "passed": true,
+    "real": true,
+    "calls": [
+      {
+        "snapshots": 1,
+        "withFact": true,
+        "tool": true,
+        "pieces": 3,
+        "messages": 97,
+        "finish": "stop"
+      },
+      {
+        "snapshots": 1,
+        "withFact": true,
+        "tool": true,
+        "pieces": 0,
+        "messages": 97,
+        "finish": "tool-calls"
+      },
+      {
+        "snapshots": 1,
+        "withFact": true,
+        "tool": true,
+        "pieces": 27,
+        "messages": 99,
+        "finish": "stop"
+      }
+    ],
+    "used": true,
+    "toolResult": true,
+    "distinctSnapshots": 1,
+    "persisted": 1,
+    "expected": [
+      "代号正确",
+      "工具",
+      "代号正确"
+    ],
+    "catalog": true,
+    "optional": {
+      "listed": true,
+      "verified": false,
+      "finish": "error",
+      "error": "PI_AI_ERROR"
+    },
+    "model": "agnes-3.0-flash",
+    "syntheticHistoryPairs": 48
+  },
+  "priorRC3": {
+    "webHost": {
+      "host": true,
+      "metrics": [
+        {
+          "size": 1000,
+          "loaded": 407,
+          "n": 1000,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "frames": 58,
+          "elapsed": 2002.7000000953558,
+          "fps": 28.960902779866384,
+          "rafP95": 7.100000000005821,
+          "heap": 51.25886821746826,
+          "glError": 0,
+          "description": "1000 颗星 · 连线抽样 · 后台布局"
+        },
+        {
+          "size": 2000,
+          "loaded": 354,
+          "n": 2000,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "frames": 58,
+          "elapsed": 2005.7000000476837,
+          "fps": 28.917584882395722,
+          "rafP95": 7.100000000005821,
+          "heap": 50.34977340698242,
+          "glError": 0,
+          "description": "2000 颗星 · 连线抽样 · 后台布局"
+        },
+        {
+          "size": 3000,
+          "loaded": 318,
+          "n": 3000,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "frames": 57,
+          "elapsed": 2003.8000000238535,
+          "fps": 28.445952689550587,
+          "rafP95": 7.100000000005821,
+          "heap": 55.29284191131592,
+          "glError": 0,
+          "description": "3000 颗星 · 连线抽样 · 后台布局"
+        }
+      ],
+      "errors": []
+    },
+    "standalone": {
+      "host": false,
+      "metrics": [
+        {
+          "size": 5000,
+          "loaded": 927,
+          "n": 5000,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "frames": 57,
+          "elapsed": 2003.1000000476834,
+          "fps": 28.455893364606425,
+          "rafP95": 7.099999999999454,
+          "heap": 12.738970756530762,
+          "glError": 0,
+          "description": "5000 颗星 · 连线抽样 · 后台布局"
+        },
+        {
+          "size": 10000,
+          "loaded": 924,
+          "n": 10000,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "frames": 58,
+          "elapsed": 2004.2000000000007,
+          "fps": 28.9392276219938,
+          "rafP95": 7.100000000000364,
+          "heap": 30.08891201019287,
+          "glError": 0,
+          "description": "10000 颗星 · 连线抽样 · 后台布局"
+        },
+        {
+          "size": 20000,
+          "loaded": 1451,
+          "n": 20000,
+          "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "frames": 58,
+          "elapsed": 2003.0000000238415,
+          "fps": 28.956565151926927,
+          "rafP95": 7.100000000000364,
+          "heap": 25.861370086669922,
+          "glError": 0,
+          "description": "20000 颗星 · 连线抽样 · 后台布局"
+        }
+      ],
+      "errors": []
+    },
+    "interactions": {
+      "pt": "中文表达 n00071",
+      "moved": true,
+      "zoom": 0.925,
+      "clicked": "中文表达 n00071",
+      "start": "中文表达 n00001",
+      "restored": "中文表达 n00071",
+      "restoredPosition": true,
+      "errors": [],
+      "path": [
+        "3 颗星 · 本地布局"
+      ],
+      "search": "记忆衰减 n10000",
+      "pages": [
+        "记忆库",
+        "回放",
+        "大脑",
+        "资料",
+        "反思",
+        "召回",
+        "归档",
+        "设置"
+      ],
+      "overflow": 0
+    },
+    "degrade": {
+      "from": 20000,
+      "to": 10000,
+      "selected": true,
+      "info": "10000 颗星 · 连线抽样 · 后台布局 · 自动降档"
+    },
+    "jump": {
+      "space": true,
+      "search": true,
+      "selected": true,
+      "tiers": 6,
+      "errors": []
+    },
+    "scene": [
+      {
+        "build": 10630.8693,
+        "n": 20000
+      },
+      {
+        "limit": 1000,
+        "n": 1000,
+        "ms": 1173.9759999999987,
+        "refresh": {
+          "mode": "full",
+          "items": 20000,
+          "edges": 39988
+        }
+      },
+      {
+        "limit": 2000,
+        "n": 2000,
+        "ms": 45.368099999999686,
+        "refresh": {
+          "mode": "cached",
+          "items": 0,
+          "edges": 0
+        }
+      },
+      {
+        "limit": 3000,
+        "n": 3000,
+        "ms": 55.279599999999846,
+        "refresh": {
+          "mode": "cached",
+          "items": 0,
+          "edges": 0
+        }
+      },
+      {
+        "limit": 5000,
+        "n": 5000,
+        "ms": 71.1265000000003,
+        "refresh": {
+          "mode": "cached",
+          "items": 0,
+          "edges": 0
+        }
+      },
+      {
+        "limit": 10000,
+        "n": 10000,
+        "ms": 140.96090000000004,
+        "refresh": {
+          "mode": "cached",
+          "items": 0,
+          "edges": 0
+        }
+      },
+      {
+        "limit": 20000,
+        "n": 20000,
+        "ms": 257.16959999999926,
+        "refresh": {
+          "mode": "cached",
+          "items": 0,
+          "edges": 0
+        }
+      },
+      {
+        "deltaMs": 671.8714999999993,
+        "refresh": {
+          "mode": "delta",
+          "items": 1,
+          "edges": 0
+        },
+        "peak": 332.859375
+      },
+      {
+        "replayMs": 67.14040000000023,
+        "refresh": {
+          "mode": "delta",
+          "items": 1,
+          "edges": 0,
+          "reused": true
+        }
+      }
+    ],
+    "soak": {
+      "durationSeconds": 1800,
+      "meanFps": 28.780537367076796,
+      "minFps": 28.39318563551517,
+      "maxJsMiB": 31.685823440551758,
+      "samples": [
+        {
+          "seconds": 10,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.796832348373023,
+          "heap": 31.685823440551758,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 20,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.68565717141429,
+          "heap": 25.254464149475098,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 30,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.80662552407658,
+          "heap": 24.908347129821777,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 40,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.806049270415468,
+          "heap": 24.815651893615723,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 50,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79021132787396,
+          "heap": 25.49814510345459,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 60,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.805761152230446,
+          "heap": 25.47054386138916,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 70,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.80633739436412,
+          "heap": 25.4857759475708,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 80,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8014400720036,
+          "heap": 25.078246116638184,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 90,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.981511116027832,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 100,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136026056544,
+          "heap": 24.672804832458496,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 110,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011382445,
+          "heap": 25.109593391418457,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 120,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800576011657565,
+          "heap": 25.0027437210083,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 130,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.797696184099294,
+          "heap": 25.34376811981201,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 140,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.801152046013172,
+          "heap": 25.372958183288574,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 150,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798560071996402,
+          "heap": 25.15370464324951,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 160,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799712003154625,
+          "heap": 25.494927406311035,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 170,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.797696184099294,
+          "heap": 24.7608060836792,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 180,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.801152046013172,
+          "heap": 24.30583953857422,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 190,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011725755,
+          "heap": 24.71951389312744,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 200,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011382445,
+          "heap": 24.768287658691406,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 210,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.805761152230446,
+          "heap": 25.152640342712402,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 220,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800864026126785,
+          "heap": 24.541298866271973,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 230,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.792513946305313,
+          "heap": 24.91645336151123,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 240,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136025713242,
+          "heap": 24.897408485412598,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 250,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.797984141316086,
+          "heap": 25.26046657562256,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 260,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.801728103754893,
+          "heap": 25.066630363464355,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 270,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79798414097281,
+          "heap": 24.67780590057373,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 280,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.810083529235232,
+          "heap": 24.514531135559082,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 290,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.695121829152214,
+          "heap": 24.62412166595459,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 300,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79251394664846,
+          "heap": 24.9680757522583,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 310,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.701148045853405,
+          "heap": 24.95164203643799,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 320,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799712002811308,
+          "heap": 24.505589485168457,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 330,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.81065994431678,
+          "heap": 24.869154930114746,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 340,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.78733357295336,
+          "heap": 24.81788730621338,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 350,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79625648679403,
+          "heap": 25.19093608856201,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 360,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.80460873746667,
+          "heap": 24.6106538772583,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 370,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798848046146816,
+          "heap": 24.498291015625,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 380,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.812101082248464,
+          "heap": 24.87406826019287,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 390,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800576011657565,
+          "heap": 25.208718299865723,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 400,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.78675809120941,
+          "heap": 24.523306846618652,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 410,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79798414097281,
+          "heap": 24.35775089263916,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 420,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800864026126785,
+          "heap": 24.722121238708496,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 430,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 25.000914573669434,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 440,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.812101082248464,
+          "heap": 24.628891944885254,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 450,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.786182632473675,
+          "heap": 25.06846332550049,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 460,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.654178619384766,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 470,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.816425362594085,
+          "heap": 25.045098304748535,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 480,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800288002605367,
+          "heap": 24.47523593902588,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 490,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.801152046356524,
+          "heap": 24.87459087371826,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 500,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011382445,
+          "heap": 25.063448905944824,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 510,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799712002811308,
+          "heap": 24.65961742401123,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 520,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011725755,
+          "heap": 24.932530403137207,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 530,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011382445,
+          "heap": 24.217002868652344,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 540,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799712002811308,
+          "heap": 24.622017860412598,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 550,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798848046146816,
+          "heap": 24.503262519836426,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 560,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800576011657565,
+          "heap": 24.92655086517334,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 570,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136025713242,
+          "heap": 25.2763032913208,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 580,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.989619255065918,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 590,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011725755,
+          "heap": 25.005887031555176,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 600,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136025713242,
+          "heap": 24.548579216003418,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 610,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136026056544,
+          "heap": 25.11640453338623,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 620,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79596856446963,
+          "heap": 24.592289924621582,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 630,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136025713242,
+          "heap": 24.92929744720459,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 640,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79596856446963,
+          "heap": 24.876757621765137,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 650,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.712346308775864,
+          "heap": 24.31507110595703,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 660,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.889310955153224,
+          "heap": 24.663338661193848,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 670,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.70401856253032,
+          "heap": 24.453414916992188,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 680,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.718825340270996,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 690,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.399432011224356,
+          "heap": 25.08238124847412,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 700,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011725755,
+          "heap": 24.620732307434082,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 710,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.80086402578344,
+          "heap": 24.938212394714355,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 720,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.70401856253032,
+          "heap": 24.289299964904785,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 730,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.39318563551517,
+          "heap": 24.58093547821045,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 740,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.70274829864502,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 750,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136026056544,
+          "heap": 24.99099063873291,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 760,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800576011314227,
+          "heap": 24.94151210784912,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 770,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011725755,
+          "heap": 25.225613594055176,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 780,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136025713242,
+          "heap": 24.457634925842285,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 790,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800288002948694,
+          "heap": 24.976094245910645,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 800,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.81152460984394,
+          "heap": 24.499438285827637,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 810,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.783018019437158,
+          "heap": 25.095524787902832,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 820,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.804032564490356,
+          "heap": 24.65871524810791,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 830,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800864026126785,
+          "heap": 24.455899238586426,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 840,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.81411891820122,
+          "heap": 24.51856231689453,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 850,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.795680647902813,
+          "heap": 24.78415584564209,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 860,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800576011314227,
+          "heap": 24.728276252746582,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 870,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.801152046356524,
+          "heap": 25.070101737976074,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 880,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.78445639327312,
+          "heap": 24.51173686981201,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 890,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.818732175914345,
+          "heap": 24.81839656829834,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 900,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.793665393819307,
+          "heap": 24.683552742004395,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 910,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.80460873746667,
+          "heap": 24.98860454559326,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 920,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.791650421103302,
+          "heap": 25.12204074859619,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 930,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.805761152230446,
+          "heap": 24.289691925048828,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 940,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79740823332766,
+          "heap": 24.637242317199707,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 950,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.70545403619844,
+          "heap": 24.81894016265869,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 960,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.69311365279174,
+          "heap": 25.0861177444458,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 970,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.814265251159668,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 980,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798560071996402,
+          "heap": 25.098763465881348,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 990,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.802880288028803,
+          "heap": 24.7920503616333,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1000,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79740823332766,
+          "heap": 24.450982093811035,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1010,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.708612583775132,
+          "heap": 24.75533962249756,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1020,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.89277680579855,
+          "heap": 24.828221321105957,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1030,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136026056544,
+          "heap": 25.111708641052246,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1040,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798560071996402,
+          "heap": 24.707711219787598,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1050,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.797696184099294,
+          "heap": 24.31539535522461,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1060,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.801152046013172,
+          "heap": 24.627535820007324,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1070,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800576011657565,
+          "heap": 25.045674324035645,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1080,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79740823332766,
+          "heap": 24.557913780212402,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1090,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.80086402578344,
+          "heap": 24.55517864227295,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1100,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798848046146816,
+          "heap": 24.88919162750244,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1110,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.703157347376646,
+          "heap": 24.78414821624756,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1120,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.500855025514863,
+          "heap": 25.04280185699463,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1130,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.802304184540773,
+          "heap": 24.789048194885254,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1140,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.796256486450794,
+          "heap": 25.130885124206543,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1150,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.599428011644328,
+          "heap": 24.68106174468994,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1160,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011382445,
+          "heap": 24.990513801574707,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1170,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798560071996402,
+          "heap": 24.986586570739746,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1180,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.80086402578344,
+          "heap": 24.681495666503906,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1190,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.81238932761696,
+          "heap": 24.917613983154297,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1200,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800288002948694,
+          "heap": 24.649237632751465,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1210,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011382445,
+          "heap": 24.942124366760254,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1220,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.795104832041247,
+          "heap": 25.055344581604004,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1230,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.80518493349406,
+          "heap": 24.606640815734863,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1240,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011382445,
+          "heap": 25.09395694732666,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1250,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.801152046013172,
+          "heap": 24.88523578643799,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1260,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79625648679403,
+          "heap": 25.14085102081299,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1270,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.701435071753586,
+          "heap": 24.659558296203613,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1280,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.787621322968395,
+          "heap": 24.94814968109131,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1290,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8106599439732,
+          "heap": 25.149697303771973,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1300,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.787333573296383,
+          "heap": 24.582371711730957,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1310,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79740823332766,
+          "heap": 24.92496395111084,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1320,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798848046146816,
+          "heap": 24.313176155090332,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1330,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.819020553290333,
+          "heap": 24.63845157623291,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1340,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.864108085632324,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1350,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800576011657565,
+          "heap": 25.184914588928223,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1360,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79740823332766,
+          "heap": 24.767186164855957,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1370,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.796544414532942,
+          "heap": 24.766125679016113,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1380,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.703731485298395,
+          "heap": 25.05391216278076,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1390,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.62528896331787,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1400,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799712002811308,
+          "heap": 24.905917167663574,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1410,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136025713242,
+          "heap": 25.08383274078369,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1420,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136026056544,
+          "heap": 24.643165588378906,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1430,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.599142025875594,
+          "heap": 24.915583610534668,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1440,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800576011314227,
+          "heap": 24.58595371246338,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1450,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011725755,
+          "heap": 24.869593620300293,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1460,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.59571064340349,
+          "heap": 24.420928955078125,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1470,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.797696184099294,
+          "heap": 24.763449668884277,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1480,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798560071996402,
+          "heap": 24.532382011413574,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1490,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.80259223323232,
+          "heap": 24.842365264892578,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1500,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79740823332766,
+          "heap": 25.19144344329834,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1510,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.795680647902813,
+          "heap": 24.37610149383545,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1520,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.712059064944185,
+          "heap": 24.657071113586426,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1530,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.891043776360448,
+          "heap": 24.815184593200684,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1540,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011382445,
+          "heap": 24.291702270507812,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1550,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.801728103754893,
+          "heap": 24.571396827697754,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1560,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011725755,
+          "heap": 24.830738067626953,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1570,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.797696184099294,
+          "heap": 25.104487419128418,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1580,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.51918125152588,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1590,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79740823332766,
+          "heap": 24.804633140563965,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1600,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800288002948694,
+          "heap": 24.849190711975098,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1610,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79827210360512,
+          "heap": 25.15394878387451,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1620,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798560071996402,
+          "heap": 24.522473335266113,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1630,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.804896832598896,
+          "heap": 24.614129066467285,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1640,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.7974082329844,
+          "heap": 24.95579242706299,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1650,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.705741148229645,
+          "heap": 24.348074913024902,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1660,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.597998140334724,
+          "heap": 24.61799716949463,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1670,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.75603199005127,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1680,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.41562859572765,
+          "heap": 24.223358154296875,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1690,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.798560071996402,
+          "heap": 24.57174015045166,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1700,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799712002811308,
+          "heap": 24.806584358215332,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1710,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79827210360512,
+          "heap": 25.115853309631348,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1720,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79827210360512,
+          "heap": 24.98842144012451,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1730,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.705741148229645,
+          "heap": 24.4935884475708,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1740,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136026056544,
+          "heap": 25.02128791809082,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1750,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.236400604248047,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1760,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799136026056544,
+          "heap": 24.791406631469727,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1770,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.8,
+          "heap": 24.400383949279785,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1780,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.79884804580352,
+          "heap": 24.947444915771484,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1790,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.800576011657565,
+          "heap": 25.04658603668213,
+          "error": 0,
+          "lost": false
+        },
+        {
+          "seconds": 1800,
+          "n": 20000,
+          "visible": true,
+          "fps": 28.799424011382445,
+          "heap": 25.053081512451172,
+          "error": 0,
+          "lost": false
+        }
+      ]
+    },
+    "coldProbe": {
+      "before": 2307,
+      "after": 1067,
+      "ms": 4854,
+      "dim": 1024,
+      "workingMiB": 1187,
+      "gpu": 0
+    }
+  }
+}

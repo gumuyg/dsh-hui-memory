@@ -1,5 +1,5 @@
 import {readFileSync,writeFileSync} from 'node:fs';
-const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8').replace(/\r\n/g,'\n');
 const scene=read('lib/ui/03-scene.js');
 const worker=scene.slice(scene.indexOf('function hashSeed'),scene.indexOf('class Scene3D'))+read('lib/evo/layout.js');
 const out=`/* 洄 · 审核工作台，运行 node tools/build-evo.mjs 重建 */
@@ -16,8 +16,12 @@ const out=`/* 洄 · 审核工作台，运行 node tools/build-evo.mjs 重建 */
  ${read('lib/ui/03-regions.js')}
  ${scene}
  ${read('lib/evo/workbench.js')}
+ ${read('lib/evo/outreach-time.mjs').replace(/^export /gm,'')}
  ${read('lib/evo/pages.js')}
+ ${read('lib/evo/libraries.js')}
+ ${read('lib/evo/journal.js')}
  ${read('lib/evo/dashboard.js')}
+ ${read('lib/evo/panels.js')}
  ${read('lib/evo/map.js')}
  return module.exports;
  }};

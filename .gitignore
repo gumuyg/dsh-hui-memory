@@ -13,3 +13,9 @@ growth-demo/
 private/
 operator.json
 hub.json
+example/
+*.db-journal
+*.sqlite-*
+*.key
+*.pem
+*.bak

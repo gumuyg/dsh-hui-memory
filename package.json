@@ -1,6 +1,6 @@
 {
   "name": "dsh-hui-memory",
-  "version": "1.0.0-rc.4.0",
+  "version": "1.0.0-next.3.21",
   "type": "module",
   "description": "洄 · Agent 自主成长审核候选版",
   "main": "./lib/evo/plugin.mjs",
@@ -56,14 +56,15 @@
     "tools/contracts.mjs",
     "test/evo",
     "bin/review.mjs",
-    "docs/进化版*.md",
+    "docs/使用说明.md",
     "vendor/three.min.js",
     "cordis.patch.yml",
     "locale/*.json",
     "审核入口.md",
     "NOTICE.txt",
     "bin/group.mjs",
-    "docs/成长版*.md"
+    "bin/background.mjs",
+    "docs/发行说明.md"
   ],
   "private": true
 }

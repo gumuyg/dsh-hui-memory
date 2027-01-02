@@ -27,7 +27,7 @@ test('相同正文必须核对主张、时间、类型与有效状态',t=>{
 });
 import {idleGate,maintain} from '../../lib/evo/idle.mjs';
 import {feedback,autoReflect,plans,undo,controls} from '../../lib/evo/evolution.mjs';
-import {distill} from '../../lib/evo/brain.mjs';
+import {approvedCard as distill} from './helpers.mjs';
 import {api} from '../../lib/evo/api.mjs';
 import {receiptResolver} from '../../lib/evo/receipts.mjs';
 import {hostGenerator} from '../../lib/evo/provider.mjs';
@@ -88,22 +88,25 @@ test('模型刚返回时恢复会话，中断写入，空闲后保留待评估�
   await maintain(s);assert.equal(s.get('weights'),null);
   assert.equal(plans(s)[0].state,'pending');assert.ok(!plans(s)[0].assessment);
 });
-test('主题卡只前移有证据的匹配原文，同一预算下验证、版本回滚、退化停用',async t=>{
+import {api as panel} from './panel-api.mjs';
+test('主题卡只提议前移匹配原文，人工确认后保持字节和依据，撤销需复核',async t=>{
   const {s}=lab(t),h=harness(s);h.advance(300000);
   const a=put(s,'园林','苏州山塘',{importance:.7}),b=put(s,'园林行程','扬州古城',{importance:.5});
   const card=distill(s,[a.id,b.id],'江南');
   const out=await inject(s,'扬州',ctx('t'));
   feedback(s,{task:out.task,object:card.id,signal:1,query:'扬州'});
-  const result=await maintain(s),changed=s.item(card.id);
-  assert.ok(result.executed);assert.equal(plans(s)[0].kind,'focus');
+  const result=await maintain(s),plan=plans(s)[0];
+  assert.ok(!result.executed);assert.equal(plan.kind,'focus');
+  assert.equal(s.item(card.id).body,card.body);
+  await panel(s.library,'approve',{id:plan.id},{operator:true});
+  const changed=s.item(card.id);
   assert.equal(changed.version,2);assert.ok(changed.body.startsWith('扬州'));
   assert.deepEqual(changed.evidence,card.evidence);
   const next=await inject(s,'扬州',ctx('u','S2'));
   feedback(s,{task:next.task,object:card.id,signal:-1,query:'扬州'});
-  assert.equal(s.get('auto'),null);
-  assert.equal(plans(s)[0].automaticRollback,true);
-  assert.equal(plans(s)[0].state,'undone');
-  undo(s,result.executed);assert.equal(s.item(card.id).body,card.body);
+  assert.equal(plans(s)[0].outcome.negative,1);
+  undo(s,plan.id);assert.equal(s.item(card.id).body,card.body);
+  assert.equal(s.item(card.id).status,'pending');assert.ok(!s.current(s.item(card.id)));
 });
 import {ingest} from '../../lib/evo/docs.mjs';
 import {evolveTopic} from '../../lib/evo/extract.mjs';
@@ -194,13 +197,14 @@ test('空间重建在批间资源不足时让出，取消不会切换到残缺�
 
 import {recall} from '../../lib/evo/recall.mjs';
 import {model} from '../../lib/evo/vectors.mjs';
-test('模型响应挂起时两次并发查询共用单路，4.5 秒分别降级且保留词面证据',async t=>{
+test('模型响应挂起时两次并发查询共用单路，6 秒分别降级且保留词面证据',async t=>{
   const {s,lib}=lab(t);
   put(s,'海棠','西府海棠');
   await rebuild(s,{client:async()=>({vectors:[new Float32Array(1024).fill(1/32)]})});
   configure(lib,s,{resources:{...settings(s).resources,online:1}},true);
   let started=0,working=0,peak=0;
   t.mock.method(globalThis,'fetch',async (url,{signal})=>{
+    if(url.endsWith('/api/ps'))return Response.json({models:[{digest:model.digest}]});
     if(url.endsWith('/api/tags'))return {ok:true,json:()=>({models:[{name:model.model,digest:model.digest}]})};
     peak=Math.max(peak,++working);started++;
     try{
@@ -212,7 +216,7 @@ test('模型响应挂起时两次并发查询共用单路，4.5 秒分别降级�
   });
   const results=await Promise.all(['海棠','西府'].map(q=>recall(s,q)));
   for(const {stats,hits} of results){
-    assert.ok(stats.degraded&&stats.ms>=4300&&stats.ms<6300);
+    assert.ok(stats.degraded&&stats.ms>=5900&&stats.ms<7000);
     assert.ok(hits.some(x=>x.item.body==='西府海棠'));
   }
   assert.equal(peak,1);assert.ok(started>=1);

@@ -7,6 +7,6 @@ export function pair(t){
   const entries=['project','role'].map(id=>({id,name:id,workspace:join(root,id)}));
   initialize(root,entries);
   const fleet=new Fleet(root);
-  t.after(()=>{fleet.close();rmSync(root,{recursive:true,force:true})});
+  t.after(()=>{fleet.close();rmSync(root,{recursive:true,force:true,maxRetries:8,retryDelay:120})});
   return {root,fleet,entries,p:fleet.select('project').space(),r:fleet.select('role').space()};
 }

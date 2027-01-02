@@ -6,7 +6,8 @@ import {inject,rank} from '../../lib/evo/recall.mjs';
 import {propose,execute,feedback} from '../../lib/evo/evolution.mjs';
 import {defaults} from '../../lib/evo/options.mjs';
 import {decay,preview,replay,revertBatch} from '../../lib/evo/replay.mjs';
-import {distill,undoCard,goals,deepReplay} from '../../lib/evo/brain.mjs';
+import {approvedCard as distill} from './helpers.mjs';
+import {undoCard,goals,deepReplay} from '../../lib/evo/brain.mjs';
 import {ingest,capture,importBatch} from '../../lib/evo/docs.mjs';
 
 test('半衰期、固化、触底、真实使用与饱和强化',t=>{

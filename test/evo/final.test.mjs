@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {lab} from './helpers.mjs';
 import {Library,hash} from '../../lib/evo/db.mjs';
 import {migrate,migrationPlan} from '../../lib/evo/migration.mjs';
-import {distill} from '../../lib/evo/brain.mjs';
+import {approvedCard as distill} from './helpers.mjs';
 import {rank} from '../../lib/evo/recall.mjs';
 
 test('人工归属严格绑定摘要、历史编号、源快照及工作区，墓碑不复活',t=>{

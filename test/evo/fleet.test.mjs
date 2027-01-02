@@ -2,7 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Fleet} from '../../lib/evo/fleet.mjs';
 import {serve} from '../../lib/evo/http.mjs';
-import {remember} from '../../lib/evo/memory.mjs';
+import {remember,permit,revoke,shared} from '../../lib/evo/memory.mjs';
+import {rank,inject} from '../../lib/evo/recall.mjs';
+import {now} from '../../lib/evo/db.mjs';
 
 import {pair} from './pair.mjs';
 test('固定绑定持久化，重连、反向和伪造的库号安全失败',t=>{
@@ -31,4 +33,27 @@ test('异步请求按库隔离，目录代号过期、缺失、指定会话错�
     const data=await req('list',i%2?'project':'role');
     assert.equal(data.rows[0].claim,i%2?'白鹭':'玄鸟');
   }));
+});
+
+test('Role 库建第二空间后的授权、注入与撤销隔离，不外泄至默认空间或 Project 库',async t=>{
+  const {p,r,fleet}=pair(t);
+  const roleLib=fleet.select('role');
+  roleLib.create('second');
+  const second=roleLib.space('second');
+  const item=remember(second,{body:'第二空间合成记录',kind:'fact',claim:'Role二区'},true).item;
+  assert.equal(rank(r,'Role二区').length,0);
+  assert.equal(rank(p,'Role二区').length,0);
+  const readId=permit(second,{reader:'default',ids:[item.id],expires:now()+120,scope:'read'});
+  assert.deepEqual(shared(r).map(x=>x.body),['第二空间合成记录']);
+  assert.equal(shared(p).length,0);
+  revoke(second,readId);
+  assert.equal(shared(r).length,0);
+  const permId=permit(second,{reader:'default',ids:[item.id],expires:now()+120,scope:'inject'});
+  assert.deepEqual(shared(r,true).map(x=>x.body),['第二空间合成记录']);
+  assert.equal(shared(p,true).length,0);
+  const out=await inject(r,'Role二区',{workspace:'synthetic',session:'role-s2',task:'t1'});
+  assert.match(out.text,/第二空间合成记录/);
+  revoke(second,permId);
+  assert.equal(shared(r,true).length,0);
+  assert.equal(rank(r,'Role二区').length,0);
 });

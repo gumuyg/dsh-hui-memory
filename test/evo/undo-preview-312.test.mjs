@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {lab} from './helpers.mjs';
+import {remember} from '../../lib/evo/memory.mjs';
+import {cardPreview,distill} from '../../lib/evo/brain.mjs';
+import {reviewInfo} from '../../lib/evo/review.mjs';
+import {api as panel} from './panel-api.mjs';
+
+test('验收312-U1：撤销前给出下游主题卡影响与审核前差异；普通撤销写入新版本并阻断下游', async t => {
+  const {lib,s}=lab(t);
+  const p=remember(s,{kind:'fact',claim:'撤销预览规则',body:'撤销预览规则正文。'}).item;
+  const r=(await panel(lib,'review-batch',{items:[{id:p.id,version:p.version,action:'confirm'}]},{operator:true})).results[0];
+  assert.ok(r.ok);
+  const x=s.item(p.id);
+  const cp=cardPreview(s,[x.id],'撤销预览主题');
+  assert.ok(cp.allowed);
+  const card=distill(s,[x.id],'撤销预览主题',{approve:true,stamp:cp.stamp});
+  assert.ok(s.current(card));
+  const preview=await panel(lib,'review-undo-preview',{id:x.id,version:r.version},{operator:true});
+  assert.equal(preview.mode,'restore');
+  assert.equal(preview.diff.changed,true);
+  assert.equal(preview.diff.before.status,'pending');
+  assert.equal(preview.diff.after.status,'active');
+  assert.equal(preview.downstream.some(c=>c.id===card.id&&c.impact.includes('失效')),true);
+  const undone=await panel(lib,'review-undo',{id:x.id,version:r.version},{operator:true});
+  assert.equal(s.approval(s.item(x.id)),null);
+  assert.equal(s.current(card),false);
+  assert.ok(undone.version>x.version);
+});
+
+test('验收312-U2：审核后有后续修改只预览差异并保留新版本撤销核准，不覆盖正文', async t => {
+  const {lib,s}=lab(t);
+  const p=remember(s,{kind:'fact',claim:'后续修改规则',body:'后续修改规则原正文。'}).item;
+  const r=(await panel(lib,'review-batch',{items:[{id:p.id,version:p.version,action:'confirm'}]},{operator:true})).results[0];
+  assert.ok(r.ok);
+  const v1=s.item(p.id);
+  const edited=(await panel(lib,'manual',{action:'edit',id:v1.id,version:v1.version,body:'后续修改规则的新正文。'},{operator:true})).item;
+  assert.equal(edited.source,'reviewer');
+  assert.equal(s.approval(edited),null);
+  const preview=await panel(lib,'review-undo-preview',{id:edited.id,version:r.version},{operator:true});
+  assert.equal(preview.mode,'keep-changes');
+  assert.equal(preview.version,edited.version);
+  assert.equal(preview.diff.changed,true);
+  assert.equal(preview.diff.after.body,'后续修改规则的新正文。');
+  assert.match(preview.note,/不会覆盖新版本|仅撤销核准/);
+  await assert.rejects(()=>panel(lib,'review-undo',{id:edited.id,version:edited.version},{operator:true}),/该审核已变化或不能撤销/);
+  const kept=await panel(lib,'review-undo',{id:edited.id,version:edited.version,keepChanges:true},{operator:true});
+  assert.equal(kept.version,edited.version);
+  assert.equal(kept.body,'后续修改规则的新正文。');
+  assert.equal(kept.status,edited.status);
+  assert.equal(s.get('approved:'+edited.id),null);
+  assert.equal(reviewInfo(s,kept).action,'ratify');
+  assert.equal(s.one("SELECT count(*) n FROM audit WHERE op='review-undo' AND json_extract(details,'$.keepChanges')=1").n,1);
+});

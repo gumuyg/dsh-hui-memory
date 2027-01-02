@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {safeError} from '../lib/evo/safe.mjs';
 import {pendingReview} from '../lib/evo/receipts.mjs';
 import {resolve,basename} from 'node:path';
 import {existsSync,readFileSync} from 'node:fs';
@@ -35,5 +36,5 @@ try{
       else show(await rebuild(lib.space(b||'default'),{progress:show}));
     }finally{lib.close()}
   }else requireOk(['help','demo','plan','migrate','rollback','restore'].includes(cmd),help);
-}catch(e){console.error(e.message);process.exitCode=1}
+}catch(e){console.error(safeError(e));process.exitCode=1}
 

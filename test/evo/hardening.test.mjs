@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {pair} from './pair.mjs';
 import {rank} from '../../lib/evo/recall.mjs';
 import {remember} from '../../lib/evo/memory.mjs';
-import {issue,authorizedAdmin} from '../../lib/evo/fleet.mjs';
+import {createServer} from 'node:http';
+import {routes} from '../../lib/evo/http.mjs';
 import {advance,progress,configureGrowth} from '../../lib/evo/growth.mjs';
 import {now} from '../../lib/evo/db.mjs';
 test('正文中日期与写入日期不同，可按原句查找，明确时间过滤仍优先',t=>{
@@ -14,12 +15,31 @@ test('正文中日期与写入日期不同，可按原句查找，明确时间�
  assert.equal(rank(p,'2021-09-25').length,0);
  assert.equal(rank(p,q,{from:1600000000,to:1650000000}).length,0);
 });
-test('本机工作台临时管理凭据按代际失效，换发撤销旧授权',t=>{
- const {root,fleet}=pair(t);
- assert.equal(authorizedAdmin(fleet,'no'),false);
- const code=issue(root);assert.equal(authorizedAdmin(fleet,code),true);
- assert.equal(authorizedAdmin(fleet,code,now()+901),false);
- issue(root);assert.equal(authorizedAdmin(fleet,code),false);
+test('桌面工作台本机同源（含无 Origin 宿主转发）直接可写，跨源与非 JSON 写入仍拒绝',async t=>{
+ const {fleet}=pair(t);
+ const table=routes(fleet,{writable:true,createSession:async()=>({ok:true})});
+ const server=createServer((req,res)=>{
+   const r=table.find(x=>x.path===req.url.split('?')[0]);
+   return r?r.handler(req,res):res.writeHead(404).end();
+ });
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+ t.after(()=>server.close());
+ const origin='http://127.0.0.1:'+server.address().port;
+ const post=(body,orig,ct='application/json')=>fetch(origin+'/hui-memory/evo',{
+   method:'POST',
+   headers:{'content-type':ct,...(orig?{origin:orig}:{})},
+   body:JSON.stringify({library:'project',epoch:fleet.epoch,...body})
+ });
+ const sumWithOrig=await (await post({op:'summary',args:{}},origin)).json();
+ assert.equal(sumWithOrig.operator,true);
+ const sumNoOrig=await (await post({op:'summary',args:{}})).json();
+ assert.equal(sumNoOrig.operator,true);
+ const saved=await (await post({op:'remember',args:{input:{kind:'preference',claim:'直接可写',body:'无 Origin 宿主请求也可直接写入'}}})).json();
+ assert.ok(saved.item?.id);
+ const badOrig=await post({op:'remember',args:{input:{kind:'preference',claim:'跨源写入',body:'应拒绝'}}},'http://evil.example');
+ assert.equal(badOrig.status,403);
+ const badCt=await post({op:'remember',args:{input:{kind:'preference',claim:'表单写入',body:'应拒绝'}}},origin,'text/plain');
+ assert.equal(badCt.status,405);
 });
 test('模型只接收统计及预设方向，不接受越权目标，总开关或暂停时不启动',async t=>{
  const {p}=pair(t);p.gate={ready:()=>true};let calls=0;
@@ -35,7 +55,7 @@ test('模型只接收统计及预设方向，不接受越权目标，总开关�
 
 test('后台总开关在模型评估期间关闭，已排队方法不能生效',async t=>{
  const {p}=pair(t);p.gate={ready:()=>true};
- p.event('recall','degraded',null,{});
+ p.event('recall','miss',null,{});
  await advance(p,undefined,async()=>{
    configureGrowth(p,{enabled:false});
    return {value:{method:'source',decision:'proceed'}};

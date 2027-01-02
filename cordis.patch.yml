@@ -3,4 +3,4 @@
     - id: hui-memory
       name: 'dsh-hui-memory'
       config:
-        capture: false
+        capture: true

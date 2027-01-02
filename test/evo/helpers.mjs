@@ -3,12 +3,17 @@ import {rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {Library} from '../../lib/evo/db.mjs';
+import {cardPreview,distill} from '../../lib/evo/brain.mjs';
 import {remember} from '../../lib/evo/memory.mjs';
 export const lab=t=>{
   const root=mkdtempSync(join(tmpdir(),'hui-rc-')),lib=new Library(join(root,'root'));
   t.after(async()=>{lib.close();await rm(root,{recursive:true,force:true,maxRetries:10,retryDelay:120})});
   return {lib,root,s:lib.space()};
 };
+export function approvedCard(s,ids,topic){
+  const {stamp}=cardPreview(s,ids,topic);
+  return distill(s,ids,topic,{approve:true,stamp});
+}
 export function put(s,claim,body=claim,more={}){
   return remember(s,{kind:'fact',claim,body,...more},true).item;
 }

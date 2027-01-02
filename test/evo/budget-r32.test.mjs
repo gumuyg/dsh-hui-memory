@@ -97,10 +97,10 @@ test('多次空投后首次非空补投一次，完整身份和逐轮线索独�
     const out=await hooks['agent/pre-step']({agent:{session},modelSelection},()=>({kind:'enter',system:'a'.repeat(n),messages:[last],tools:[]}));
     return out.messages.filter(x=>x.source?.kind==='hui-memory').length;
   };
-  const prompt=name=>prompts['洄 · '+name]({session,modelSelection});
+  const prompt=name=>prompts['潮汐 · '+name]({session,modelSelection});
   try{
     assert.ok(prompt('身份').includes(persona));
-    assert.equal(prompts['洄 · 身份']({session,modelSelection:{...modelSelection,contextWindow:4096}}),'');
+    assert.equal(prompts['潮汐 · 身份']({session,modelSelection:{...modelSelection,contextWindow:4096}}),'');
     for(let i=0;i<4;i++)assert.equal(await step('empty'+i,28476),0);
     assert.equal(s.one('select count(*) n from deliveries').n,0);
     assert.equal(prompt('身份'),'');

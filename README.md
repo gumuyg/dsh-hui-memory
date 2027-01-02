@@ -1,17 +1,19 @@
-# 洄 · DSH 的长期记忆插件
+# 潮汐 · DSH 的长期记忆插件
 
-你在一次对话里说过「给客户的周报只写结论和风险」。过了两周，换了个会话，问「帮我整理这周的周报」。洄会在当前工作区里找这条偏好，有关联、仍然有效、上下文也放得下时，把它交给模型。想知道为什么用了这条偏好，可以在工作台查当时的原文和投递记录。
+你在一次对话里说过「给客户的周报只写结论和风险」。过了两周，换了个会话，问「帮我整理这周的周报」。潮汐会在当前工作区里找这条偏好，有关联、仍然有效、上下文也放得下时，把它交给模型。想知道为什么用了这条偏好，可以在工作台查当时的原文和投递记录。
 
 如果今天你说「这次给我完整过程」，以今天的要求为准。换到另一个独立的记忆库，前一个库的周报习惯也不会自动跟过去。
 
-当前版本为 **1.0.0-next.3.21**，仍是预发布版。需要 Node.js 24，使用内置 SQLite。先试工作台不需要模型、API 密钥或已有的记忆库。
+插件已更名为「潮汐」，包名仍为 `dsh-hui-memory`。原有的库、会话绑定和工具名继续使用。
+
+当前版本为 **1.0.0-next.3.22**，仍是预发布版。需要 Node.js 24，使用内置 SQLite。先试工作台不需要模型、API 密钥或已有的记忆库。
 
 ## 花几分钟试一下
 
-下载 [安装包](https://github.com/gumuyg/dsh-hui-memory/raw/v1.0.0-next.3.21/release/dsh-hui-memory-1.0.0-next.3.21.tgz) 和 [校验值](https://github.com/gumuyg/dsh-hui-memory/raw/v1.0.0-next.3.21/release/SHA256SUMS.txt)，按[使用说明](docs/使用说明.md)核对后，在空目录中运行以下命令。使用仓库源码时，直接从第三条开始。
+下载 [安装包](https://github.com/gumuyg/dsh-hui-memory/raw/v1.0.0-next.3.22/release/dsh-hui-memory-1.0.0-next.3.22.tgz) 和 [校验值](https://github.com/gumuyg/dsh-hui-memory/raw/v1.0.0-next.3.22/release/SHA256SUMS.txt)，按[使用说明](docs/使用说明.md)核对后，在空目录中运行以下命令。使用仓库源码时，直接从第三条开始。
 
 ~~~sh
-tar -xzf dsh-hui-memory-1.0.0-next.3.21.tgz
+tar -xzf dsh-hui-memory-1.0.0-next.3.22.tgz
 cd package
 node bin/review.mjs demo ./example
 node test/evo/demo.mjs ./example

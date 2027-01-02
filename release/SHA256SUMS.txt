@@ -1,1 +1,1 @@
-17ca5f71de6e7c9aa325a83e04f1e5f7b230f29b6c89d3e031222a7255a9074b  dsh-hui-memory-1.0.0-next.3.21.tgz
+23056c3e43ddc5fb6998f39d57835cc9fddc8417cdfa3e17bf4320aa43119a28  dsh-hui-memory-1.0.0-next.3.22.tgz

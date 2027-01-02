@@ -45,7 +45,7 @@ test('压缩前后宿主的证据规则明确区分用户和助手，未授权�
  const {lib}=lab(t),hooks={},sections=[];
  apply({on(k,fn){hooks[k]=fn},inject([id],fn){if(id==='systemPrompt')fn({systemPrompt:{section(x){sections.push(x)}}})}},{reviewHome:lib.home});
  try{
-   const text=sections.find(x=>x.name==='洄 · 证据').text;
+   const text=sections.find(x=>x.name==='潮汐 · 证据').text;
    assert.match(text,/发言人/);assert.match(text,/用户.*助手/);
    assert.match(text,/归属不明/);
  }finally{await hooks.dispose()}

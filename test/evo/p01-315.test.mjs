@@ -27,7 +27,7 @@ test('连续对话只有一次快照，逐轮核对宿主身份与动态线索�
       session.header.temporary=i===3;
       const messages=[{role:'user',source:{kind:'user'},id:'q'+i,content:[{type:'text',text:'东湖集合点'}]}];
       const out=await hooks['agent/pre-step']({agent:{session},modelSelection,turn:i},()=>({kind:'enter',messages}));
-      const system=prompts['洄 · 身份']({session,modelSelection}),runtime=prompts['洄 · 当前线索']({session,modelSelection});
+      const system=prompts['潮汐 · 身份']({session,modelSelection}),runtime=prompts['潮汐 · 当前线索']({session,modelSelection});
       const msg=i===2?{role:'tool',content:system+runtime}:{role:'user',source:{kind:'runtime-context'},content:runtime};
       await Array.fromAsync(hooks['llm/stream']({...modelSelection,system:i===2?'':system,sessionId:session.id,messages:[...out.messages,msg]},()=>[{type:'finish',reason:{kind:'stop'}}]));
     }

@@ -10,7 +10,7 @@ test('中文全词、未登录词和中英文混排，重建不改事实与版�
   const {p}=pair(t);
   const x=remember(p,{kind:'fact',claim:'南京市',body:'南京市长江大桥设有 DSH42 调度站。'},true).item;
   assert.ok(terms(x.body).some(v=>v.length>2&&/^[一-龥]+$/.test(v)));
-  assert.ok(terms('洄星环').includes('星环'));
+  assert.ok(terms('潮汐星环').includes('星环'));
   p.run('DELETE FROM words');reindex(p);
   for(const q of ['南京市','长江大桥','dsh42','调度站'])assert.equal(rank(p,q)[0].item.id,x.id);
   assert.deepEqual(p.item(x.id),x);assert.equal(p.one('SELECT count(*) n FROM versions').n,1);

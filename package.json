@@ -1,6 +1,7 @@
 {
   "name": "dsh-hui-memory",
-  "version": "1.0.0-next.3.22",
+  "version": "1.0.0-next.3.23",
+  "private": true,
   "type": "module",
   "description": "潮汐（Tide）· DSH 本机长期记忆与受控演进插件",
   "homepage": "https://github.com/gumuyg/dsh-hui-memory#readme",
@@ -10,10 +11,6 @@
   },
   "bugs": {
     "url": "https://github.com/gumuyg/dsh-hui-memory/issues"
-  },
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
   },
   "main": "./lib/evo/plugin.mjs",
   "exports": {

@@ -84,11 +84,12 @@ function makeHarness(Desk, overrides={}){
   return {d,toast,bar,strip,main,detail,pulseHud,splitEl,shellEl};
 }
 
-test('V6-1：七入口导航、鲸落星海无绿配色与一键简洁模式切换',()=>{
+test('V6-1：六入口导航（隐藏日记区）、鲸落星海无绿配色与一键简洁模式切换',async()=>{
   const {Desk,navGroups,themeLabels,normalizeTheme,cssText}=loadV6Desk(async()=>new Response('{}'));
   const navIds=Array.from(navGroups.flatMap(([,ids])=>ids));
-  assert.deepEqual(navIds,['atlas','brain','memory','diary','docs','reflection','resources']);
-  assert.equal(navIds.length,7);
+  assert.deepEqual(navIds,['atlas','brain','memory','docs','reflection','resources']);
+  assert.equal(navIds.length,6);
+  assert.equal(navIds.includes('diary'),false);
   // 禁止旧版绿色/青玉色回归
   assert.equal(cssText.includes('#0a7672'),false);
   assert.equal(cssText.includes('#4ce0be'),false);
@@ -104,6 +105,14 @@ test('V6-1：七入口导航、鲸落星海无绿配色与一键简洁模式切�
   h.d.action('theme',{});
   assert.equal(h.d.theme,'starfield');
   assert.equal(h.shellEl.attrs['data-theme'],'starfield');
+
+  // 隐藏日记区：切换到 diary 自动回退至星海，render('diary') 不渲染日记界面
+  h.d.refresh=async()=>{};
+  await h.d.action('page','diary');
+  assert.equal(h.d.page,'atlas');
+  h.d.mapMarkup=async()=>'<div id="atlas-fallback"></div>';
+  const fallbackHtml=await h.d.render('diary');
+  assert.equal(fallbackHtml,'<div id="atlas-fallback"></div>');
 });
 
 test('V6-2：3D 星海双模式（旋转星海/恒星旋绕系）布局与右侧脉冲追踪浮窗联动',async t=>{

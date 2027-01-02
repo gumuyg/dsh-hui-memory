@@ -3,7 +3,7 @@
 **为 DeepSeek Harness（DSH）提供可追溯、分库隔离、受控自主演进的本机长期记忆插件。**
 
 [![Node.js >= 24](https://img.shields.io/badge/node-%3E%3D24.0-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Pre-release](https://img.shields.io/badge/version-1.0.0--next.3.22-blue)](https://github.com/gumuyg/dsh-hui-memory/releases)
+[![Pre-release](https://img.shields.io/badge/version-1.0.0--next.3.23-blue)](https://github.com/gumuyg/dsh-hui-memory/releases)
 [![Zero Runtime Deps](https://img.shields.io/badge/runtime%20deps-0%20(built--in%20SQLite)-informational)](#系统要求与设计原则)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](#许可与致谢)
 
@@ -15,14 +15,14 @@
 
 - [为什么做潮汐](#为什么做潮汐)
 - [核心架构与四层记忆模型](#核心架构与四层记忆模型)
-- [主要能力（1.0.0-next.3.22 实装）](#主要能力100-next322-实装)
+- [主要能力（1.0.0-next.3.23 实装）](#主要能力100-next323-实装)
 - [5 分钟快速上手](#5-分钟快速上手)
 - [接入 DSH 宿主](#接入-dsh-宿主)
 - [模型工具一览（`hui_*`）](#模型工具一览hui_)
 - [命令行工具（CLI）](#命令行工具cli)
 - [配置、采集范围与费用边界](#配置采集范围与费用边界)
 - [数据安全、备份与回退](#数据安全备份与回退)
-- [当前限制与后续计划](#当前限制与后续计划)
+- [当前限制与验证边界](#当前限制与验证边界)
 - [文档索引与许可](#文档索引与许可)
 
 ---
@@ -76,7 +76,7 @@
 
 ---
 
-## 主要能力（1.0.0-next.3.22 实装）
+## 主要能力（1.0.0-next.3.23 实装）
 
 ### 1. 物理库隔离与单向有限授权
 - **物理库隔离**：不同工作区绑定不同物理目录（库名自由定义，不限定用途）；切换工作台浏览库不会改动已有宿主会话绑定。
@@ -98,9 +98,8 @@
 - 低风险排序调权与卡片优化需经过**独立样本验证、影子对照与受限试用**；发现退化自动回滚，回滚后旧证据不得重启同类试验。
 - 偶尔一句「不对」仅记为弱线索，不能直接改写人格或事实。
 
-### 5. 3D 星海工作台、潮汐日记与按需主动发话
-- **本机可视化工作台（`/hui-memory/panel`）**：提供 3D 旋转星海 / 恒星旋绕系双视图、大脑中枢（鲸落意识洋流 / 神经突触）、记忆库、潮汐日记、源卷资料、自主进化与设置中心七个入口，支持深色星海与浅色简洁模式切换。
-- **潮汐日记（派生只读投影）**：按发生日期聚合经历摘要与原话依据，支持独立修订与来源撤回级联隐藏；提供限单库单空间的增量投影接口（`hui.diary.v1` / `hui.diary.delta.v1`）。
+### 5. 3D 星海工作台与按需主动发话
+- **本机可视化工作台（`/hui-memory/panel`）**：提供 3D 旋转星海 / 恒星旋绕系双视图、大脑中枢（鲸落意识洋流 / 神经突触）、记忆库、源卷资料、自主进化与设置中心六个入口，支持深色星海与浅色简洁模式切换。
 - **按需主动发话（默认关闭）**：按绑定对话配置「时段内随机（默认遵守 DeepSeek 北京时间低峰时段，含 2026–2027 离线法定节假日表）」或「全天随机」，支持每日次数上限、最短间隔、免打扰、未回复暂停及余额保护（余额低于 1 元或无法确认时跳过；当前余额查询接入 `deepseek-account`）。
 
 ---
@@ -111,35 +110,19 @@
 - **Node.js `>= 24.0`**（在 Node.js 24.16.0 验证；使用内置 `node:sqlite` 与 `Intl.Segmenter('zh-CN')`）。
 - **零第三方运行时依赖**：前端打包产物与 Three.js 已随包提供；无需先准备 API Key、Ollama 或现有记忆库即可体验完整工作台。
 
-### 方式一：通过 npm 安装并启动示例工作台
+### 方式一：下载 GitHub 发行包（TGZ）直接运行
+
+从 [GitHub Releases / release 目录](https://github.com/gumuyg/dsh-hui-memory/tree/main/release) 下载 `dsh-hui-memory-1.0.0-next.3.23.tgz` 与 `SHA256SUMS.txt` 并核对哈希后执行：
 
 ```bash
-# 1. 在任意空目录安装（当前为 next 预发布通道）
-mkdir tide-try && cd tide-try
-npm init -y
-npm install dsh-hui-memory@next
-
-# 2. 初始化示例双库并写入虚构演示数据
-npx hui-review demo ./example
-node ./node_modules/dsh-hui-memory/test/evo/demo.mjs ./example
-
-# 3. 启动本机独立审核工作台
-npx hui-review serve ./example
-```
-
-### 方式二：下载 GitHub 发行包（TGZ）直接运行
-
-从 [GitHub Releases / release 目录](https://github.com/gumuyg/dsh-hui-memory/tree/main/release) 下载 `dsh-hui-memory-1.0.0-next.3.22.tgz` 与 `SHA256SUMS.txt` 并核对哈希后执行：
-
-```bash
-tar -xzf dsh-hui-memory-1.0.0-next.3.22.tgz
+tar -xzf dsh-hui-memory-1.0.0-next.3.23.tgz
 cd package
 node bin/review.mjs demo ./example
 node test/evo/demo.mjs ./example
 node bin/review.mjs serve ./example
 ```
 
-### 方式三：从源码运行与自检
+### 方式二：从源码运行与自检
 
 ```bash
 git clone https://github.com/gumuyg/dsh-hui-memory.git
@@ -158,7 +141,7 @@ node bin/review.mjs start ./growth-demo
 独立工作台可单独浏览与维护记忆；接入 DSH 宿主后才会启用对话内自动注入、`hui_*` 工具与侧栏工作台。完整步骤见 [docs/使用说明.md](docs/使用说明.md)。
 
 1. **初始化独立数据目录**：在仓库与插件安装目录之外新建目录，用 `node bin/review.mjs start <数据目录>` 在空间管理中为每个需要绑定的工作目录建库（须为真实存在的绝对路径，**不使用软链接**）。
-2. **安装插件包**：完全退出 DSH 并备份宿主配置后，在 DSH 插件管理中安装 `dsh-hui-memory@next`（或本地 TGZ 包）。
+2. **安装插件包**：完全退出 DSH 并备份宿主配置后，在 DSH 插件管理中安装仓库 `release/` 目录中的本地 TGZ 包（`dsh-hui-memory-1.0.0-next.3.23.tgz`）。
 3. **配置 Cordis 补丁与目录**：随包 `cordis.patch.yml` 默认开启 `capture: true`，**首次接入强烈建议改为 `capture: "opt-in"`**，再按空间逐个开启采集：
 
 ```yaml
@@ -199,7 +182,7 @@ node bin/review.mjs start ./growth-demo
 
 ## 命令行工具（CLI）
 
-安装后可直接通过 `npx hui-review <命令>` 或源码目录 `node bin/review.mjs <命令>` 调用：
+在解压包目录或源码目录中可直接通过 `node bin/review.mjs <命令>` 调用：
 
 | 命令 | 说明 |
 | :--- | :--- |
@@ -223,7 +206,7 @@ node bin/review.mjs start ./growth-demo
   - 自动采集会过滤临时会话、工具调用块、已识别的推理标签与常见敏感凭据模式；**正则过滤可能存在漏检，处理机密信息时请关闭采集。**
 - **数据流向与模型开销**：
   - 记忆文件只保存在本机；**被选入当轮上下文的记忆会随请求发往你当前使用的模型服务商**。
-  - 主动发话、日记摘要、资料模型提炼与反思任务会调用所配置模型并可能产生费用；余额保护默认低于 1 元或无法确认时跳过主动发话，但不限制普通聊天与其他后台任务。
+  - 主动发话、资料模型提炼与反思任务会调用所配置模型并可能产生费用；余额保护默认低于 1 元或无法确认时跳过主动发话，但不限制普通聊天与其他后台任务。
 
 ---
 
@@ -235,18 +218,15 @@ node bin/review.mjs start ./growth-demo
 
 ---
 
-## 当前限制与后续计划
+## 当前限制与验证边界
 
-以下边界以 `1.0.0-next.3.22` 实际验证范围为准，未完成项不包装为已上线功能：
+以下边界以 `1.0.0-next.3.23` 实际验证范围为准：
 
 - **验证范围**：本版公开包在 Windows / Node.js 24.16.0 下完成 **345/345** 项离线自动化回归（覆盖模拟宿主、临时 SQLite、审核流、召回分层、退化回滚与前端逻辑），但**不构成对所有 DSH 桌面发行版、Linux 宿主或全部真实云端模型的兼容保证**。
 - **能力边界**：
   - 开放式通用自主成长尚未证明；现版仅支持受控范围内的检索排序调优与卡片整理。
   - 工具后格式重答（`formatRetry`）默认关闭。
   - 跨空间单向授权与主动发话余额保护（目前仅接入 `deepseek-account`）均有明确适用范围。
-- **后续方向（仅方案讨论中，未随本版提供）**：
-  - **本地 DSH ↔ 云端 DSH 双向增量同步**：计划采用「共享逻辑变更流 + 云端轻量独立同步服务 + 插件薄适配」路线（分块断点续传、撤回墓碑优先、冲突保留分支进待核、4GB 云端免本地 BGE-M3、绝不同步活跃 SQLite 与私钥），当前尚未进入开发或部署。
-  - **Linux 4GB 节点适配**：修复 `os.freemem()` 在 Linux Page Cache 下的可用内存误判，完成 Ubuntu 实机基线验证。
 
 ---
 
